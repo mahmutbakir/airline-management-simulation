@@ -9,6 +9,8 @@ export async function POST(req:Request){
 
   const body=await req.json();
   const mode=body.mode;
+  const forceNewPractice=body.forceNewPractice===true;
+
   if(mode!=="practice" && mode!=="assessment")
     return NextResponse.json({error:"Invalid mode"},{status:400});
 
@@ -27,12 +29,12 @@ export async function POST(req:Request){
     }
   }
 
-  // Practice is resumable. Reuse the existing Practice save if one exists.
-  if(mode==="practice"){
+  if(mode==="practice" && !forceNewPractice){
     const {data:existingPractice}=await s.from("games")
       .select("*")
       .eq("user_id",user.id)
       .eq("mode","practice")
+      .in("status",["setup","active"])
       .order("updated_at",{ascending:false})
       .limit(1)
       .maybeSingle();
@@ -45,7 +47,7 @@ export async function POST(req:Request){
     current_quarter:1,
     status:"setup",
     state:initialGameState,
-    simulation_version:"9.1"
+    simulation_version:"9.3"
   }).select().single();
 
   return NextResponse.json(error?{error:error.message}:{game:data},{status:error?400:200});
