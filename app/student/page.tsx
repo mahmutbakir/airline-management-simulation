@@ -1,8 +1,8 @@
-import SignOutButton from "@/components/SignOutButton";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isInstructor } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import SignOutButton from "@/components/SignOutButton";
 
 function formatQuarter(q:number){ return `Q${Math.min(8,Math.max(1,q))} / 8`; }
 
@@ -18,7 +18,9 @@ export default async function Student(){
     .order("updated_at",{ascending:false});
 
   const all=games??[];
-  const practice=all.find(g=>g.mode==="practice");
+  const practices=all.filter(g=>g.mode==="practice");
+  const activePractice=practices.find(g=>g.status==="setup" || g.status==="active");
+  const latestCompletedPractice=practices.find(g=>g.status==="completed" || g.status==="bankrupt");
   const assessment=all.find(g=>g.mode==="assessment");
 
   const assessmentStarted=!!assessment;
@@ -44,21 +46,29 @@ export default async function Student(){
         </div>
 
         <div className="modeFeatureList">
-          <div><b>✓ Repeatable</b><span>You may practise as many times as needed.</span></div>
+          <div><b>✓ Unlimited attempts</b><span>You may start a new Practice airline whenever you finish a previous run.</span></div>
           <div><b>✓ Decision Journal optional</b><span>You can skip reflection entries while learning.</span></div>
           <div><b>✓ Not graded</b><span>Practice results are not used for Assessment.</span></div>
-          <div><b>✓ Cloud saved</b><span>You can close the browser and continue later.</span></div>
+          <div><b>✓ Cloud saved</b><span>An unfinished Practice game can be closed and resumed later.</span></div>
         </div>
 
-        {practice ? <div className="saveSummary">
+        {activePractice ? <div className="saveSummary">
           <span className="statusDot"></span>
-          <div><b>{practice.status==="completed"?"Previous Practice Completed":"Practice save available"}</b>
-          <small>{practice.airline_name||"Unnamed airline"} · {formatQuarter(practice.current_quarter)}</small></div>
-        </div> : <div className="saveSummary neutral"><div><b>No Practice save yet</b><small>Start here if you want to learn the interface first.</small></div></div>}
+          <div><b>Practice in progress</b><small>{activePractice.airline_name||"Unnamed airline"} · {formatQuarter(activePractice.current_quarter)}</small></div>
+        </div> : latestCompletedPractice ? <div className="saveSummary neutral">
+          <div><b>Previous Practice completed</b><small>{latestCompletedPractice.airline_name||"Practice airline"}{latestCompletedPractice.final_score!=null?` · Final score ${Number(latestCompletedPractice.final_score).toFixed(1)}`:""}</small></div>
+        </div> : <div className="saveSummary neutral">
+          <div><b>No Practice game yet</b><small>Start here if you want to learn the interface first.</small></div>
+        </div>}
 
-        <Link className="btn modeBtn practiceBtn" href="/game?mode=practice">
-          {practice && practice.status!=="completed" ? "Continue Practice →" : "Open Practice →"}
-        </Link>
+        <div className="practiceActions">
+          {activePractice ? (
+            <Link className="btn modeBtn practiceBtn" href="/game?mode=practice">Continue Practice →</Link>
+          ) : (
+            <Link className="btn modeBtn practiceBtn" href="/game?mode=practice&new=1">Start New Practice →</Link>
+          )}
+          {latestCompletedPractice && <a className="btn alt modeBtn" href={`/api/report/final?game=${latestCompletedPractice.id}`} target="_blank">View Latest Practice Report</a>}
+        </div>
       </article>
 
       <article className="modeCard assessmentCard">
@@ -83,13 +93,11 @@ export default async function Student(){
 
         {assessmentStarted && !assessmentCompleted && <div className="saveSummary assessmentSave">
           <span className="statusDot"></span>
-          <div><b>Assessment in progress</b>
-          <small>{assessment?.airline_name||"Setup not completed"} · {formatQuarter(assessment!.current_quarter)}</small></div>
+          <div><b>Assessment in progress</b><small>{assessment?.airline_name||"Setup not completed"} · {formatQuarter(assessment!.current_quarter)}</small></div>
         </div>}
 
         {assessmentCompleted && <div className="saveSummary completedSave">
-          <div><b>Assessment completed</b>
-          <small>{assessment?.airline_name||"Airline"}{assessment?.final_score!=null?` · Final score ${Number(assessment.final_score).toFixed(1)}`:""}</small></div>
+          <div><b>Assessment completed</b><small>{assessment?.airline_name||"Airline"}{assessment?.final_score!=null?` · Final score ${Number(assessment.final_score).toFixed(1)}`:""}</small></div>
         </div>}
 
         {assessmentCompleted ? (
@@ -104,7 +112,7 @@ export default async function Student(){
 
     <section className="studentNote card">
       <b>Practice and Assessment are separate.</b>
-      <p className="muted">Decisions made in Practice do not transfer into your Assessment airline. Use Practice to learn, then begin Assessment only when you are ready.</p>
+      <p className="muted">Practice can be repeated. Assessment can be taken only once. Decisions and results from Practice never transfer into Assessment.</p>
     </section>
   </main>;
 }
