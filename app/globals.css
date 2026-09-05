@@ -149,3 +149,8 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
 .disabledVisual{background:#858b94!important;pointer-events:none}
 .studentNote{margin-top:20px}
 @media(max-width:800px){.modeGrid{grid-template-columns:1fr}.modeCard{min-height:auto}}
+
+/* v9.2 session controls */
+.dashboardHeader{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.signOutBtn{white-space:nowrap}
+@media(max-width:700px){.dashboardHeader{flex-direction:column;align-items:stretch}.signOutBtn{width:100%}}
