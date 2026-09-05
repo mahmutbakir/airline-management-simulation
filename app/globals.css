@@ -116,3 +116,36 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
  .frequencyMeta{flex-direction:column}
  .btn.bigBtn{width:100%}
 }
+
+/* v9.1 student mode-selection dashboard */
+.studentHome{max-width:1160px}
+.studentWelcome{margin:12px 0 22px}
+.modeGrid{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}
+.modeCard{position:relative;background:white;border:1px solid var(--line);border-radius:20px;padding:24px;display:flex;flex-direction:column;gap:17px;min-height:570px;box-shadow:0 5px 20px rgba(30,50,80,.05)}
+.practiceCard{border-top:5px solid #2a7461}
+.assessmentCard{border-top:5px solid var(--accent)}
+.modeIcon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:1.25rem;background:#eaf7f2;color:#286b59}
+.assessmentIcon{background:#edf4fb;color:var(--accent)}
+.modeTitle h2{font-size:1.75rem;margin:3px 0 8px}
+.modeTitle p{color:#526075;line-height:1.55}
+.modeLabel{font-size:.72rem;letter-spacing:.11em;font-weight:850;color:#2a7461}
+.assessmentLabel{color:var(--accent)}
+.modeFeatureList{display:flex;flex-direction:column;gap:10px}
+.modeFeatureList>div{padding:11px 12px;border:1px solid #e2e6ec;border-radius:11px;background:#fafbfd}
+.modeFeatureList b{display:block;margin-bottom:3px}
+.modeFeatureList span{display:block;color:var(--muted);font-size:.9rem}
+.saveSummary{display:flex;align-items:center;gap:10px;padding:12px;border-radius:11px;background:#f0f8f4;border:1px solid #cce5d8;margin-top:auto}
+.saveSummary.neutral{background:#f7f8fa;border-color:#e1e4e8}
+.assessmentSave{background:#f2f7fd;border-color:#cddced}
+.completedSave{background:#f3f3f4;border-color:#dddfe3}
+.saveSummary small{display:block;color:var(--muted);margin-top:2px}
+.statusDot{width:10px;height:10px;background:#2d8a62;border-radius:999px;flex:0 0 auto}
+.assessmentWarning{padding:12px 13px;background:#fff8e8;border:1px solid #ead7a4;border-radius:11px}
+.assessmentWarning p{margin-bottom:0;color:#655122}
+.modeBtn{width:100%;padding:14px 16px;margin-top:0}
+.practiceBtn{background:#2a7461}
+.practiceBtn:hover{background:#205b4c!important}
+.assessmentBtn{background:var(--accent)}
+.disabledVisual{background:#858b94!important;pointer-events:none}
+.studentNote{margin-top:20px}
+@media(max-width:800px){.modeGrid{grid-template-columns:1fr}.modeCard{min-height:auto}}
