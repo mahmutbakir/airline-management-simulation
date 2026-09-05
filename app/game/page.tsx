@@ -1,10 +1,14 @@
-import {createClient} from '@/lib/supabase/server';
-import {isInstructor} from '@/lib/auth';
-import {redirect} from 'next/navigation';
-import GameClient from '@/components/GameClient';
-export default async function GamePage({searchParams}:{searchParams:Promise<{mode?:string}>}){
- const s=await createClient(); const {data:{user}}=await s.auth.getUser();
- if(!user)redirect('/auth/login'); if(isInstructor(user.email))redirect('/instructor');
- const sp=await searchParams; const mode=sp.mode==='assessment'?'assessment':'practice';
- return <GameClient mode={mode}/>;
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import GameClient from "@/components/GameClient";
+import type { GameMode } from "@/lib/simulation/types";
+
+export default async function GamePage({searchParams}:{searchParams:Promise<{mode?:string;new?:string}>}){
+  const s=await createClient();
+  const {data:{user}}=await s.auth.getUser();
+  if(!user)redirect("/auth/login");
+  const params=await searchParams;
+  const mode:GameMode=params.mode==="assessment"?"assessment":"practice";
+  const forceNewPractice=mode==="practice" && params.new==="1";
+  return <GameClient mode={mode} forceNewPractice={forceNewPractice}/>;
 }
