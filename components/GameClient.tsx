@@ -107,7 +107,7 @@ function FrequencyControl({state,route,destination,disabled,onChange}:{state:Gam
  </div>
 }
 
-export default function GameClient({mode}:{mode:GameMode}){
+export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;forceNewPractice?:boolean}){
  const [gameId,setGameId]=useState<string|null>(null);
  const [state,setState]=useState<GameState>(initialGameState);
  const [loading,setLoading]=useState(true);
@@ -118,8 +118,14 @@ export default function GameClient({mode}:{mode:GameMode}){
  const saveTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
 
  useEffect(()=>{(async()=>{
-  let r=await fetch('/api/game/load?mode='+mode);let j=await r.json();
-  if(!j.game){r=await fetch('/api/game/create',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode})});j=await r.json()}
+  let r=forceNewPractice
+    ? new Response(JSON.stringify({game:null}),{headers:{'content-type':'application/json'}})
+    : await fetch('/api/game/load?mode='+mode);
+  let j=await r.json();
+  if(!j.game){
+    r=await fetch('/api/game/create',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode,forceNewPractice})});
+    j=await r.json()
+  }
   if(j.game){setGameId(j.game.id);setState({...initialGameState,...(j.game.state||{}),quarter:j.game.current_quarter||1});}
   setLoading(false)
  })()},[mode]);
