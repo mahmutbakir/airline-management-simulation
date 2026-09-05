@@ -1,3 +1,4 @@
+import SignOutButton from "@/components/SignOutButton";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/server";
 import { isInstructor } from "@/lib/auth";
@@ -24,12 +25,13 @@ export default async function Student(){
   const assessmentCompleted=assessment?.status==="completed" || assessment?.status==="bankrupt";
 
   return <main className="shell studentHome">
-    <header className="studentWelcome">
+    <header className="studentWelcome dashboardHeader">
       <div>
         <span className="eyebrow">AIRLINE MANAGEMENT SIMULATION</span>
         <h1>Welcome back</h1>
         <p className="muted">{user.email}</p>
       </div>
+      <SignOutButton />
     </header>
 
     <section className="modeGrid">
