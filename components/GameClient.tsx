@@ -14,52 +14,356 @@ const pct=(n:number,d=1)=>`${n.toFixed(d)}%`;
 const cent=(n:number)=>`${(n*100).toFixed(2)} €c`;
 const num=(n:number)=>new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(n);
 
-function KpiHelp({id}:{id:string}){const h=KPI_HELP[id];if(!h)return null;return <details><summary>What does this mean?</summary><div className="helpbox stack"><b>{h.title}</b><p>{h.definition}</p>{h.formula&&<p><b>Formula:</b> {h.formula}</p>}<p><b>How to interpret it:</b> {h.direction}</p><div><b>Management levers:</b><ul>{h.actions.map(x=><li key={x}>{x}</li>)}</ul></div></div></details>}
-function OpsCard({group,value}:{group:'scheduleBuffer'|'crewReserve'|'maintenance';value:string}){const x=(OPS_HELP as any)[group][value];return <div className="helpbox stack"><p><b>What it means:</b> {x.meaning}</p><p><b>Why select it:</b> {x.why}</p><p><b>Trade-off:</b> {x.trade}</p><p><b>Best suited when:</b> {x.fit}</p><div>{x.effects.map((e:string)=><span className="effect" key={e}>{e}</span>)}</div>{group==='maintenance'&&<p className="muted"><b>Safety note:</b> All approaches assume full compliance with mandatory aviation safety and regulatory maintenance requirements. This choice represents resources devoted to preventive planning and operational reliability, not different safety standards.</p>}</div>}
-function CabinSeats(type:string,mode:string,c?:number){const preset:any={E190E2:[8,96],A220300:[12,120],A320N:[12,150],B38M:[12,153],A321N:[16,180],A321LR:[16,168]};let [bc,y]=preset[type]||[12,150];if(mode==='economy'){bc=Math.max(4,bc-4);y+=8}if(mode==='premium'){bc+=4;y-=8}if(mode==='custom'){const space=preset[type][1]+2*preset[type][0];bc=Math.max(0,Math.min(Math.floor(space/2),Math.round(c||0)));y=Math.max(0,space-2*bc)}return {c:bc,y,space:preset[type][1]+2*preset[type][0]}}
+const MODEL_GUIDE={
+ LCC:{
+  title:'Low-Cost Carrier (LCC)',
+  tagline:'Build a simple operation around low unit cost and productive use of capacity.',
+  description:'An LCC builds competitive advantage through cost discipline, dense seating, high aircraft utilisation, simple service, ancillary revenue and price-sensitive point-to-point demand. The objective is not simply to charge the lowest fare. Low prices must be supported by a cost structure that can earn an adequate margin.',
+  priorities:['Low CASK and disciplined fixed costs','High but sustainable aircraft utilisation','Dense single-class seating','Ancillary revenue','Point-to-point network logic','Price-sensitive leisure and VFR markets'],
+  strengths:['Can stimulate demand through lower fares','High seating density can reduce unit cost','Simple product and fleet choices can support operational efficiency'],
+  risks:['Low fares without cost discipline destroy margins','Excess capacity can create high LF pressure and price wars','Premium airport costs may conflict with the cost model'],
+  ask:'Can you keep the airline structurally inexpensive while matching capacity and price to demand?'
+ },
+ FSC:{
+  title:'Full-Service Carrier (FSC)',
+  tagline:'Use network quality, multiple cabins and service to support higher yield.',
+  description:'An FSC competes through Economy and Business cabins, included services, schedule quality, network connectivity and access to higher-yield demand. Its cost base is normally higher than an LCC, so the airline must convert product, frequency and network connectivity into stronger RASK, premium-cabin revenue and customer value.',
+  priorities:['Network connectivity and feeder traffic','Economy and Business cabin optimisation','Higher yield and RASK','Included service proposition','Schedule quality and frequency','Customer and brand performance'],
+  strengths:['Can access higher-yield business demand','Hub connectivity can enlarge the addressable market','Premium cabins provide revenue upside on suitable routes'],
+  risks:['High service and airport costs require adequate yield','Too much C capacity wastes cabin space on leisure markets','A disconnected network can carry FSC costs without FSC network benefits'],
+  ask:'Can you earn enough yield and network value to justify the higher cost structure?'
+ }
+} as const;
+
+function KpiHelp({id}:{id:string}){
+ const h=KPI_HELP[id]; if(!h)return null;
+ return <details className="teachDetails"><summary>What does this mean?</summary><div className="helpbox stack"><b>{h.title}</b><p>{h.definition}</p>{h.formula&&<p><b>Formula:</b> {h.formula}</p>}<p><b>How to interpret it:</b> {h.direction}</p><div><b>Management levers:</b><ul>{h.actions.map(x=><li key={x}>{x}</li>)}</ul></div></div></details>
+}
+function OpsCard({group,value}:{group:'scheduleBuffer'|'crewReserve'|'maintenance';value:string}){
+ const x=(OPS_HELP as any)[group][value];
+ return <div className="helpbox stack"><p><b>What it means:</b> {x.meaning}</p><p><b>Why select it:</b> {x.why}</p><p><b>Trade-off:</b> {x.trade}</p><p><b>Best suited when:</b> {x.fit}</p><div>{x.effects.map((e:string)=><span className="effect" key={e}>{e}</span>)}</div>{group==='maintenance'&&<p className="muted"><b>Safety note:</b> All approaches assume full compliance with mandatory aviation safety and regulatory maintenance requirements. This choice represents resources devoted to preventive planning and operational reliability, not different safety standards.</p>}</div>
+}
+function CabinSeats(type:string,mode:string,c?:number){
+ const preset:any={E190E2:[8,96],A220300:[12,120],A320N:[12,150],B38M:[12,153],A321N:[16,180],A321LR:[16,168]};
+ let [bc,y]=preset[type]||[12,150];
+ if(mode==='economy'){bc=Math.max(4,bc-4);y+=8}
+ if(mode==='premium'){bc+=4;y-=8}
+ if(mode==='custom'){const space=preset[type][1]+2*preset[type][0];bc=Math.max(0,Math.min(Math.floor(space/2),Math.round(c||0)));y=Math.max(0,space-2*bc)}
+ return {c:bc,y,space:preset[type][1]+2*preset[type][0]};
+}
+
+function ModelTeachingCard({model}:{model:BusinessModel}){
+ const g=MODEL_GUIDE[model];
+ return <div className="modelGuide stack">
+   <div><span className="eyebrow">BUSINESS MODEL EXPLAINER</span><h3>{g.title}</h3><p className="lead">{g.tagline}</p></div>
+   <p>{g.description}</p>
+   <div className="threeCols">
+    <div><h4>Strategic priorities</h4><ul>{g.priorities.map(x=><li key={x}>{x}</li>)}</ul></div>
+    <div><h4>Potential advantages</h4><ul>{g.strengths.map(x=><li key={x}>{x}</li>)}</ul></div>
+    <div><h4>Management risks</h4><ul>{g.risks.map(x=><li key={x}>{x}</li>)}</ul></div>
+   </div>
+   <div className="questionBox"><b>Management question:</b> {g.ask}</div>
+ </div>
+}
+
+function FareControl({label,value,min,max,disabled,onChange}:{label:string;value:number;min:number;max:number;disabled?:boolean;onChange:(v:number)=>void}){
+ const safe=Math.max(min,Math.min(max,Number(value)||min));
+ return <div className="controlBlock">
+  <div className="controlTitle"><b>{label}</b><span className="controlValue">€{safe}</span></div>
+  <div className="compoundControl">
+   <button type="button" className="squareBtn" disabled={disabled||safe<=min} onClick={()=>onChange(Math.max(min,safe-5))}>−</button>
+   <input className="numberInput" disabled={disabled} type="number" min={min} max={max} value={safe} onChange={e=>onChange(Math.max(min,Math.min(max,Number(e.target.value)||min)))}/>
+   <button type="button" className="squareBtn" disabled={disabled||safe>=max} onClick={()=>onChange(Math.min(max,safe+5))}>+</button>
+  </div>
+  <input className="range" disabled={disabled} type="range" min={min} max={max} step={5} value={safe} onChange={e=>onChange(Number(e.target.value))}/>
+  <div className="rangeEnds"><span>€{min}</span><span>€{max}</span></div>
+ </div>
+}
+
+function FrequencyControl({state,route,destination,disabled,onChange}:{state:GameState;route:RouteDecision;destination:string;disabled?:boolean;onChange:(v:number)=>void}){
+ const maximum=Math.max(3,maxAdditionalFrequency(state,route.tail,destination,route.frequency));
+ const current=Math.max(3,Math.min(maximum,route.frequency));
+ const usedOther=tailDailyHours(state,route.tail,destination);
+ const a=state.tails.find(t=>t.reg===route.tail);
+ const ac=AIRCRAFT.find(x=>x.id===a?.type);
+ const atLimit=current>=maximum;
+ const projected=(()=>{const market=state.base?MARKETS[state.base].find(x=>x.destination===destination):undefined;if(!market)return 0;const airborne=.55+market.distance/760;const sector=airborne+turnaroundMinutes(state,route)/60;return usedOther+sector*current/7})();
+ return <div className="controlBlock">
+   <div className="controlTitle"><b>Weekly Frequency</b><span className="controlValue">{current} flights/week</span></div>
+   <div className="compoundControl">
+    <button type="button" className="squareBtn" disabled={disabled||current<=3} onClick={()=>onChange(current-1)}>−</button>
+    <input className="numberInput" disabled={disabled} type="number" min={3} max={maximum} value={current} onChange={e=>onChange(Math.max(3,Math.min(maximum,Number(e.target.value)||3)))}/>
+    <button type="button" className="squareBtn" disabled={disabled||atLimit} onClick={()=>onChange(Math.min(maximum,current+1))}>+</button>
+   </div>
+   <input className="range" disabled={disabled} type="range" min={3} max={Math.max(3,maximum)} value={current} onChange={e=>onChange(Number(e.target.value))}/>
+   <div className="frequencyMeta">
+    <span><b>Maximum feasible:</b> {maximum}/week</span>
+    <span><b>Planned turnaround:</b> {turnaroundMinutes(state,route)} min</span>
+    <span><b>{route.tail}</b> projected use: {projected.toFixed(1)} h/day</span>
+   </div>
+   {projected>HEALTHY_HOURS_DAY&&projected<=HARD_HOURS_DAY&&<div className="warn compact"><b>High utilisation:</b> This schedule is physically feasible, but it is above the healthy planning zone of {HEALTHY_HOURS_DAY} h/day and leaves less recovery capacity.</div>}
+   {atLimit&&<div className="danger compact"><b>Fleet capacity limit reached.</b> {route.tail} can operate a maximum of {maximum} weekly flights on this route with its current assignments. Use another aircraft, reduce another route, or lease additional capacity to fly more.</div>}
+   <p className="muted smallText">{ac?.name} · Hard physical planning ceiling: {HARD_HOURS_DAY} h/day.</p>
+ </div>
+}
 
 export default function GameClient({mode}:{mode:GameMode}){
- const [gameId,setGameId]=useState<string|null>(null); const [state,setState]=useState<GameState>(initialGameState); const [loading,setLoading]=useState(true); const [saveState,setSaveState]=useState('');
- const [review,setReview]=useState<QuarterResult|null>(null); const [journal,setJournal]=useState({mainDecision:'',reflection:''}); const [submitMsg,setSubmitMsg]=useState('');
+ const [gameId,setGameId]=useState<string|null>(null);
+ const [state,setState]=useState<GameState>(initialGameState);
+ const [loading,setLoading]=useState(true);
+ const [saveState,setSaveState]=useState('');
+ const [review,setReview]=useState<QuarterResult|null>(null);
+ const [journal,setJournal]=useState({mainDecision:'',reflection:''});
+ const [submitMsg,setSubmitMsg]=useState('');
  const saveTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
- useEffect(()=>{(async()=>{let r=await fetch('/api/game/load?mode='+mode);let j=await r.json();if(!j.game){r=await fetch('/api/game/create',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode})});j=await r.json()}if(j.game){setGameId(j.game.id);setState({...initialGameState,...(j.game.state||{}),quarter:j.game.current_quarter||1});}setLoading(false)})()},[mode]);
- useEffect(()=>{if(loading||!gameId||review)return;if(saveTimer.current)clearTimeout(saveTimer.current);setSaveState('Saving…');saveTimer.current=setTimeout(async()=>{const r=await fetch('/api/game/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:gameId,mode,airline_name:state.airlineName,business_model:state.businessModel,base:state.base,current_quarter:state.quarter,status:state.setupComplete?'active':'setup',state})});setSaveState(r.ok?'Saved':'Save failed')},900)},[state,gameId,loading,mode,review]);
- useEffect(()=>{if(mode!=='assessment'||!gameId)return;let visibleSince=Date.now();const tick=async()=>{if(document.visibilityState!=='visible'){visibleSince=Date.now();return}const now=Date.now();if(now-visibleSince>=55000){visibleSince=now;await fetch('/api/game/heartbeat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gameId,seconds:60})})}};const id=setInterval(tick,60000);const vis=()=>{visibleSince=Date.now()};document.addEventListener('visibilitychange',vis);return()=>{clearInterval(id);document.removeEventListener('visibilitychange',vis)}},[mode,gameId]);
+
+ useEffect(()=>{(async()=>{
+  let r=await fetch('/api/game/load?mode='+mode);let j=await r.json();
+  if(!j.game){r=await fetch('/api/game/create',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({mode})});j=await r.json()}
+  if(j.game){setGameId(j.game.id);setState({...initialGameState,...(j.game.state||{}),quarter:j.game.current_quarter||1});}
+  setLoading(false)
+ })()},[mode]);
+
+ useEffect(()=>{
+  if(loading||!gameId||review)return;
+  if(saveTimer.current)clearTimeout(saveTimer.current);
+  setSaveState('Saving…');
+  saveTimer.current=setTimeout(async()=>{
+   const r=await fetch('/api/game/save',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id:gameId,mode,airline_name:state.airlineName,business_model:state.businessModel,base:state.base,current_quarter:state.quarter,status:state.setupComplete?'active':'setup',state})});
+   setSaveState(r.ok?'Saved':'Save failed')
+  },900)
+ },[state,gameId,loading,mode,review]);
+
+ useEffect(()=>{
+  if(mode!=='assessment'||!gameId)return;
+  let visibleSince=Date.now();
+  const tick=async()=>{if(document.visibilityState!=='visible'){visibleSince=Date.now();return}const now=Date.now();if(now-visibleSince>=55000){visibleSince=now;await fetch('/api/game/heartbeat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gameId,seconds:60})})}};
+  const id=setInterval(tick,60000); const vis=()=>{visibleSince=Date.now()};
+  document.addEventListener('visibilitychange',vis);
+  return()=>{clearInterval(id);document.removeEventListener('visibilitychange',vis)}
+ },[mode,gameId]);
+
  const update=(patch:Partial<GameState>)=>setState(s=>({...s,...patch}));
- const event=EVENTS[state.quarter]; const markets=state.base?MARKETS[state.base].filter(x=>state.currentTab==='domestic'?x.domestic:!x.domestic):[];
- const activeTails=state.tails.filter(t=>t.availableQuarter<=state.quarter&&!t.returnQuarter); const activeRoutes=Object.values(state.routes).filter(r=>r.status==='active');
+ const event=EVENTS[state.quarter];
+ const markets=state.base?MARKETS[state.base].filter(x=>state.currentTab==='domestic'?x.domestic:!x.domestic):[];
+ const activeTails=state.tails.filter(t=>t.availableQuarter<=state.quarter&&!t.returnQuarter);
+ const activeRoutes=Object.values(state.routes).filter(r=>r.status==='active');
+ const startupCount=state.tails.filter(t=>t.availableQuarter===1&&!t.returnQuarter).length;
  const connectivity=state.businessModel==='FSC'?Math.min(100,20+activeRoutes.filter(r=>r.domestic).length*8+activeRoutes.filter(r=>!r.domestic).length*7+Math.min(20,activeRoutes.reduce((a,r)=>a+r.frequency,0)/4)):0;
- function addAircraft(type:string){if(state.quarter===1&&state.tails.length>=6)return;const reg=nextRegistration(state.airlineName,state.tails.map(t=>t.reg));const t:Tail={reg,type,availableQuarter:state.quarter===1?1:state.quarter+1,leaseStartQuarter:state.quarter};update({tails:[...state.tails,t]})}
- function returnAircraft(reg:string){if(Object.values(state.routes).some(r=>r.tail===reg&&r.status==='active'))return alert('Reassign or suspend all active routes using this aircraft first.');const t=state.tails.find(x=>x.reg===reg);if(!t)return; if(state.quarter===1&&!state.setupComplete){update({tails:state.tails.filter(x=>x.reg!==reg)});return}const a=AIRCRAFT.find(x=>x.id===t.type)!;const early=state.quarter-t.leaseStartQuarter<4;const penalty=early?a.lease*2:0;if(!confirm(early?`This aircraft is still within its four-quarter minimum commitment. Early return penalty: ${money(penalty)}. Continue?`:'Return this aircraft at the end of the current planning period?'))return;update({tails:state.tails.map(x=>x.reg===reg?{...x,returnQuarter:state.quarter}:x),cash:state.cash-penalty})}
- function addRoute(dest:string){if(!state.base||!activeTails.length)return;const m=MARKETS[state.base].find(x=>x.destination===dest)!;const candidate=activeTails.find(t=>maxAdditionalFrequency(state,t.reg,dest,3)>=3);if(!candidate)return alert('No current aircraft has enough remaining capacity for the minimum 3 weekly flights.');const r:RouteDecision={destination:dest,domestic:m.domestic,tail:candidate.reg,frequency:3,economyFare:m.refFare,businessFare:Math.round(m.refFare*3),ancillary:'Medium',serviceLevel:'Standard',cabinMode:'balanced',status:'active'};update({routes:{...state.routes,[dest]:r}})}
- function setRoute(dest:string,patch:Partial<RouteDecision>){const r=state.routes[dest];if(!r)return;let next={...r,...patch};if(patch.tail||patch.frequency!==undefined){const max=maxAdditionalFrequency({...state,routes:{...state.routes,[dest]:next}},next.tail,dest,next.frequency);next.frequency=Math.max(3,Math.min(next.frequency,max||3))}if(next.cabinMode==='custom'){const tail=state.tails.find(t=>t.reg===next.tail);if(tail){const base=CabinSeats(tail.type,'balanced');const space=base.space;if(patch.customY!==undefined){const y=Math.max(0,Math.min(space,Math.round(Number(patch.customY)||0)));const c=Math.max(0,Math.floor((space-y)/2));next.customC=c;next.customY=space-2*c}else{const cs=CabinSeats(tail.type,'custom',next.customC??base.c);next.customC=cs.c;next.customY=cs.y}}}update({routes:{...state.routes,[dest]:next}})}
+
+ function addAircraft(type:string){
+  if(state.quarter===1&&!state.setupComplete&&state.tails.length>=6)return;
+  const reg=nextRegistration(state.airlineName,state.tails.map(t=>t.reg));
+  const t:Tail={reg,type,availableQuarter:state.quarter===1&&!state.setupComplete?1:state.quarter+1,leaseStartQuarter:state.quarter};
+  update({tails:[...state.tails,t]})
+ }
+ function removeStartupAircraft(type:string){
+  if(state.setupComplete||state.quarter!==1)return;
+  const candidates=state.tails.filter(t=>t.type===type&&!t.returnQuarter);
+  const target=candidates.at(-1); if(!target)return;
+  update({tails:state.tails.filter(t=>t.reg!==target.reg)})
+ }
+ function returnAircraft(reg:string){
+  if(Object.values(state.routes).some(r=>r.tail===reg&&r.status==='active'))return alert('Reassign or suspend all active routes using this aircraft first.');
+  const t=state.tails.find(x=>x.reg===reg); if(!t)return;
+  if(state.quarter===1&&!state.setupComplete){update({tails:state.tails.filter(x=>x.reg!==reg)});return}
+  const a=AIRCRAFT.find(x=>x.id===t.type)!; const early=state.quarter-t.leaseStartQuarter<4; const penalty=early?a.lease*2:0;
+  if(!confirm(early?`This aircraft is still within its four-quarter minimum commitment. Early return penalty: ${money(penalty)}. Continue?`:'Return this aircraft at the end of the current planning period?'))return;
+  update({tails:state.tails.map(x=>x.reg===reg?{...x,returnQuarter:state.quarter}:x),cash:state.cash-penalty})
+ }
+ function addRoute(dest:string){
+  if(!state.base||!activeTails.length)return;
+  const m=MARKETS[state.base].find(x=>x.destination===dest)!;
+  const candidate=activeTails.find(t=>maxAdditionalFrequency(state,t.reg,dest,3)>=3);
+  if(!candidate)return alert('No current aircraft has enough remaining capacity for the minimum 3 weekly flights.');
+  const r:RouteDecision={destination:dest,domestic:m.domestic,tail:candidate.reg,frequency:3,economyFare:m.refFare,businessFare:Math.round(m.refFare*3),ancillary:'Medium',serviceLevel:'Standard',cabinMode:'balanced',status:'active'};
+  update({routes:{...state.routes,[dest]:r}})
+ }
+ function setRoute(dest:string,patch:Partial<RouteDecision>){
+  const r=state.routes[dest]; if(!r)return;
+  let next={...r,...patch};
+  if(patch.tail||patch.frequency!==undefined){
+   const max=Math.max(3,maxAdditionalFrequency({...state,routes:{...state.routes,[dest]:next}},next.tail,dest,next.frequency));
+   next.frequency=Math.max(3,Math.min(next.frequency,max))
+  }
+  if(next.cabinMode==='custom'){
+   const tail=state.tails.find(t=>t.reg===next.tail);
+   if(tail){const base=CabinSeats(tail.type,'balanced');const space=base.space;
+    if(patch.customY!==undefined){const y=Math.max(0,Math.min(space,Math.round(Number(patch.customY)||0)));const c=Math.max(0,Math.floor((space-y)/2));next.customC=c;next.customY=space-2*c}
+    else{const cs=CabinSeats(tail.type,'custom',next.customC??base.c);next.customC=cs.c;next.customY=cs.y}
+   }
+  }
+  update({routes:{...state.routes,[dest]:next}})
+ }
  function suspend(dest:string){const r=state.routes[dest];if(r)update({routes:{...state.routes,[dest]:{...r,status:r.status==='active'?'suspended':'active'}}})}
- async function submitQuarter(){if(!gameId)return;setSubmitMsg('');if(!state.setupComplete)return setSubmitMsg('Complete airline setup first.');if(activeRoutes.length===0)return setSubmitMsg('Open at least one active route.');if(mode==='assessment'&&(!journal.mainDecision.trim()||!journal.reflection.trim()))return setSubmitMsg('Both Decision Journal entries are required in Assessment Mode.');const r=await fetch('/api/quarter/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gameId,mode,state,journal})});const j=await r.json();if(!r.ok)return setSubmitMsg(j.error||'Quarter submission failed');setReview(j.result);setState(j.state);setJournal({mainDecision:'',reflection:''});}
+ async function submitQuarter(){
+  if(!gameId)return; setSubmitMsg('');
+  if(!state.setupComplete)return setSubmitMsg('Complete airline setup first.');
+  if(activeRoutes.length===0)return setSubmitMsg('Open at least one active route.');
+  if(mode==='assessment'&&(!journal.mainDecision.trim()||!journal.reflection.trim()))return setSubmitMsg('Both Decision Journal entries are required in Assessment Mode.');
+  const r=await fetch('/api/quarter/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gameId,mode,state,journal})});
+  const j=await r.json(); if(!r.ok)return setSubmitMsg(j.error||'Quarter submission failed');
+  setReview(j.result);setState(j.state);setJournal({mainDecision:'',reflection:''});
+ }
  function beginPlanning(){setReview(null);setSubmitMsg('');window.scrollTo({top:0,behavior:'smooth'})}
+
  if(loading)return <main className="shell"><div className="card">Loading game…</div></main>;
  if(review)return <QuarterReview result={review} state={state} onContinue={beginPlanning}/>;
+
  return <main className="shell stack">
-  <div className="top"><div><h1>Airline Management Simulation</h1><p className="muted">{mode==='assessment'?'Assessment Mode':'Practice Mode'} · Q{state.quarter}/8</p></div><b>{saveState}</b></div>
-  {state.setupComplete&&<section className="card stack"><h2>Q{state.quarter} Market Briefing</h2><div className="notice"><h3>{event.name}</h3><p>{event.brief}</p></div><div className="metrics"><div className="metric"><small>Cash</small><strong>{money(state.cash)}</strong></div><div className="metric"><small>Active aircraft</small><strong>{activeTails.length}</strong></div><div className="metric"><small>Active routes</small><strong>{activeRoutes.length}</strong></div>{state.businessModel==='FSC'&&<div className="metric"><small>Connectivity Score</small><strong>{connectivity.toFixed(0)}/100</strong></div>}</div>{state.businessModel==='FSC'&&<p className="muted">Connectivity reflects feeder breadth, international breadth and frequency. It can support connecting demand, particularly at bases naturally suited to hub operations.</p>}</section>}
-  <section className="card stack"><h2>1. Airline & Business Model</h2><label>Airline name<input className="input" value={state.airlineName} disabled={state.setupComplete} onChange={e=>update({airlineName:e.target.value})}/></label><div className="grid">{(['LCC','FSC'] as BusinessModel[]).map(b=><button key={b} disabled={state.setupComplete} className={'btn '+(state.businessModel===b?'':'alt')} onClick={()=>update({businessModel:b})}>{b==='LCC'?'Low-Cost Carrier (LCC)':'Full-Service Carrier (FSC)'}</button>)}</div>{state.businessModel&&<div className="helpbox"><b>{state.businessModel==='LCC'?'How an LCC works':'How an FSC works'}</b><p>{state.businessModel==='LCC'?'An LCC builds advantage around cost discipline, dense seating, high utilisation, ancillary revenue and price-sensitive point-to-point demand. Low fares alone do not guarantee success.':'An FSC competes through multiple cabins, included services, schedule quality, network connectivity and higher-yield demand. Its higher cost base must be supported by yield, customer value and network economics.'}</p></div>}</section>
-  {!state.setupComplete&&<section className="card stack"><h2>2. Choose Base</h2><div className="grid">{BASES.map(b=><button key={b.code} className="card" style={{textAlign:'left',cursor:'pointer',outline:state.base===b.code?'2px solid var(--accent)':'none'}} onClick={()=>update({base:b.code})}><h3>{b.code} · {b.name}</h3><p>Market {stars(b.market)} · International {stars(b.international)}</p><p>Business {stars(b.business)} · Cost {stars(b.cost)} · Competition {stars(b.competition)}</p><p className="muted">+ {b.pros.join(' · ')}<br/>− {b.cons.join(' · ')}</p></button>)}</div></section>}
-  <section className="card stack"><h2>3. Fleet</h2><p className="muted">At startup, lease 2–6 aircraft. From Q2 onward, new aircraft are delivered in the following quarter. Each aircraft receives a unique TC-XXX registration.</p>{AIRCRAFT.map(a=>{const tails=state.tails.filter(t=>t.type===a.id&&!t.returnQuarter);return <div className="card" key={a.id}><div className="top"><div><h3>{a.name}</h3><b>{state.businessModel==='FSC'?a.fsc:a.lcc}</b><p className="muted">{a.interior}</p></div><div><b>{a.range}</b><br/><span>{money(a.lease)}/month</span></div></div><p><b>Works well on:</b> {a.best.join('; ')}</p><p><b>Advantages:</b> {a.adv.join('; ')} · <b>Trade-offs:</b> {a.con.join('; ')}</p><p className="muted">Quarterly lease commitment: {money(a.lease*3)} · Minimum commitment: 4 quarters</p><div className="pills">{tails.map(t=><span className="pill" key={t.reg}><b>{t.reg}</b> {t.availableQuarter>state.quarter?`· delivery Q${t.availableQuarter}`:`· ${tailDailyHours(state,t.reg).toFixed(1)} h/day used`} <button onClick={()=>returnAircraft(t.reg)}>×</button></span>)}</div><br/><button className="btn alt" disabled={state.quarter===1&&state.tails.length>=6} onClick={()=>addAircraft(a.id)}>Lease aircraft</button></div>})}</section>
-  {state.base&&activeTails.length>=2&&<section className="card stack"><h2>4. Network & Route Planning</h2><div className="metrics"><div className="metric"><small>Destinations</small><strong>{activeRoutes.length}</strong></div><div className="metric"><small>Domestic routes</small><strong>{activeRoutes.filter(r=>r.domestic).length}</strong></div><div className="metric"><small>International routes</small><strong>{activeRoutes.filter(r=>!r.domestic).length}</strong></div><div className="metric"><small>Weekly departures</small><strong>{activeRoutes.reduce((a,r)=>a+r.frequency,0)}</strong></div></div><div><button className={'btn '+(state.currentTab==='domestic'?'':'alt')} onClick={()=>update({currentTab:'domestic'})}>Domestic</button> <button className={'btn '+(state.currentTab==='international'?'':'alt')} onClick={()=>update({currentTab:'international'})}>International</button></div>{markets.map(m=>{const r=state.routes[m.destination];const tail=r?state.tails.find(t=>t.reg===r.tail):undefined;const cs=r&&tail&&state.businessModel==='FSC'?CabinSeats(tail.type,r.cabinMode||'balanced',r.customC):null;const hist=state.results.map(q=>q.routeResults.find(x=>x.destination===m.destination)).filter(Boolean) as any[];return <div className="card stack" key={m.destination}><div className="top"><div><h3>{state.base} → {m.destination} · {m.name}</h3><p>{m.distance} km · Demand <b>{m.demand}</b> · Business share <b>{m.business}%</b></p><p>Competition {stars(m.competition)} · Seasonality {stars(m.seasonality)}</p></div><div><b>Reference fare {money(m.refFare)}</b><br/><span>Market forecast LF {m.lf[0]}–{m.lf[1]}%</span></div></div>{!r?<button className="btn" onClick={()=>addRoute(m.destination)}>Select Route</button>:<><div className="routegrid"><label>Aircraft<select className="input" disabled={r.status==='suspended'} value={r.tail} onChange={e=>setRoute(m.destination,{tail:e.target.value})}>{activeTails.map(t=><option key={t.reg} value={t.reg}>{t.reg} · {AIRCRAFT.find(a=>a.id===t.type)?.name} · {Math.max(0,HARD_HOURS_DAY-tailDailyHours(state,t.reg,m.destination)).toFixed(1)} h/day free</option>)}</select></label><label>Weekly frequency<input className="input" disabled={r.status==='suspended'} type="number" min={3} value={r.frequency} onChange={e=>setRoute(m.destination,{frequency:Number(e.target.value)})}/><small className="muted">Planned turnaround: {turnaroundMinutes(state,r)} min</small></label><label>Economy fare<input className="input" disabled={r.status==='suspended'} type="number" value={r.economyFare} onChange={e=>setRoute(m.destination,{economyFare:Number(e.target.value)})}/></label>{state.businessModel==='FSC'?<><label>Business fare<input className="input" disabled={r.status==='suspended'} type="number" value={r.businessFare||0} onChange={e=>setRoute(m.destination,{businessFare:Number(e.target.value)})}/></label><label>Cabin allocation<select className="input" disabled={r.status==='suspended'} value={r.cabinMode} onChange={e=>setRoute(m.destination,{cabinMode:e.target.value as any})}><option value="economy">Economy-heavy</option><option value="balanced">Balanced</option><option value="premium">Premium-heavy</option><option value="custom">Custom</option></select></label><label>FSC service<select className="input" disabled={r.status==='suspended'} value={r.serviceLevel} onChange={e=>setRoute(m.destination,{serviceLevel:e.target.value as any})}><option>Basic</option><option>Standard</option><option>Premium</option></select></label>{r.cabinMode==='custom'&&cs&&<><label>Business Class seats (C)<input className="input" type="number" min={0} value={cs.c} onChange={e=>setRoute(m.destination,{customC:Number(e.target.value)})}/></label><label>Economy Class seats (Y)<input className="input" type="number" min={0} value={cs.y} onChange={e=>setRoute(m.destination,{customY:Number(e.target.value)})}/><small className="muted">Simplified cabin-space rule: 1 C seat uses the space of 2 Y seats. Changing either field automatically recalculates the other.</small></label></>}</>:<label>Ancillary strategy<select className="input" disabled={r.status==='suspended'} value={r.ancillary} onChange={e=>setRoute(m.destination,{ancillary:e.target.value as any})}><option>Low</option><option>Medium</option><option>High</option></select></label>}</div><div><button className="btn alt" onClick={()=>suspend(m.destination)}>{r.status==='active'?'Suspend route':'Reactivate route'}</button></div>{hist.length>0&&<details><summary>Route history</summary><div style={{overflowX:'auto'}}><table cellPadding="7"><thead><tr><th>Quarter</th><th>Aircraft</th><th>Freq</th><th>Y fare</th><th>C fare</th><th>LF</th><th>Operating result</th><th>BELF</th></tr></thead><tbody>{state.results.map(q=>{const h=q.routeResults.find(x=>x.destination===m.destination);if(!h)return null;const d=q.routeDecisions?.[m.destination];return <tr key={q.quarter}><td>Q{q.quarter}</td><td>{d?.tail||'—'}</td><td>{d?.frequency??'—'}</td><td>{d?money(d.economyFare):'—'}</td><td>{d?.businessFare?money(d.businessFare):'—'}</td><td>{pct(h.loadFactor)}</td><td>{money(h.operatingResult)}</td><td>{pct(h.belf)}</td></tr>})}</tbody></table></div></details>}</>}</div>})}</section>}
-  <section className="card stack"><h2>5. Operations</h2><label><b>Schedule Buffer</b><select className="input" value={state.operations.scheduleBuffer} onChange={e=>update({operations:{...state.operations,scheduleBuffer:e.target.value as any}})}><option>Lean</option><option>Balanced</option><option>High</option></select></label><OpsCard group="scheduleBuffer" value={state.operations.scheduleBuffer}/><label><b>Crew Reserve</b><select className="input" value={state.operations.crewReserve} onChange={e=>update({operations:{...state.operations,crewReserve:e.target.value as any}})}><option>Lean</option><option>Standard</option><option>High</option></select></label><OpsCard group="crewReserve" value={state.operations.crewReserve}/><label><b>Maintenance Approach</b><select className="input" value={state.operations.maintenance} onChange={e=>update({operations:{...state.operations,maintenance:e.target.value as any}})}><option>Cost-focused</option><option>Balanced</option><option>Reliability-focused</option></select></label><OpsCard group="maintenance" value={state.operations.maintenance}/></section>
-  {!state.setupComplete?<section className="card"><button className="btn" disabled={!state.airlineName||!state.businessModel||!state.base||activeTails.length<2} onClick={()=>update({setupComplete:true})}>Complete Setup</button></section>:<><section className="card stack"><h2>6. Decision Journal</h2><p className="muted">{mode==='assessment'?'Both entries are required before Assessment submission.':'Optional in Practice Mode.'}</p><label>What was the most important management decision you made this quarter?<textarea className="input" maxLength={300} rows={3} value={journal.mainDecision} onChange={e=>setJournal({...journal,mainDecision:e.target.value})}/></label><label>How did this quarter's market development influence your decisions?<textarea className="input" maxLength={300} rows={3} value={journal.reflection} onChange={e=>setJournal({...journal,reflection:e.target.value})}/></label></section><section className="card stack"><button className="btn" onClick={submitQuarter}>Submit Q{state.quarter} & Calculate Results</button>{submitMsg&&<div className="warn">{submitMsg}</div>}</section></>}
-  {state.results.length>0&&<History state={state}/>} 
+  <header className="gameHeader">
+   <div><span className="eyebrow">{mode==='assessment'?'ASSESSMENT MODE':'PRACTICE MODE'}</span><h1>Airline Management Simulation</h1><p className="muted">{state.setupComplete?`${state.airlineName} · ${state.businessModel} · ${state.base} · Q${state.quarter}/8`:'Build your start-up airline and make the choices fit.'}</p></div>
+   <div className="saveBadge">{saveState||'Cloud save ready'}</div>
+  </header>
+
+  {state.setupComplete&&<section className="card stack">
+   <div className="sectionHead"><div><span className="stepTag">QUARTER BRIEFING</span><h2>Q{state.quarter} Market Outlook</h2></div><span className="quarterBadge">Q{state.quarter}/8</span></div>
+   <div className="notice"><h3>{event.name}</h3><p>{event.brief}</p></div>
+   <div className="metrics">
+    <div className="metric"><small>Cash</small><strong>{money(state.cash)}</strong></div>
+    <div className="metric"><small>Active aircraft</small><strong>{activeTails.length}</strong></div>
+    <div className="metric"><small>Active routes</small><strong>{activeRoutes.length}</strong></div>
+    {state.businessModel==='FSC'&&<div className="metric"><small>Connectivity Score</small><strong>{connectivity.toFixed(0)}/100</strong></div>}
+   </div>
+   {state.businessModel==='FSC'&&<p className="muted">Connectivity reflects feeder breadth, international breadth and frequency. It can enlarge the effective market for an FSC, particularly at bases naturally suited to hub operations.</p>}
+  </section>}
+
+  <section className="card stack">
+   <div className="sectionHead"><div><span className="stepTag">STEP 1</span><h2>Airline & Business Model</h2></div>{state.businessModel&&<span className="selectionBadge">{state.businessModel}</span>}</div>
+   <label className="fieldLabel">Airline name<input className="input" placeholder="e.g., Anatolia Air" value={state.airlineName} disabled={state.setupComplete} onChange={e=>update({airlineName:e.target.value})}/></label>
+   <div className="modelChoices">
+    {(['LCC','FSC'] as BusinessModel[]).map(b=><button key={b} type="button" disabled={state.setupComplete} className={'modelChoice '+(state.businessModel===b?'selected':'')} onClick={()=>update({businessModel:b})}><span className="modelCode">{b}</span><span><b>{b==='LCC'?'Low-Cost Carrier':'Full-Service Carrier'}</b><small>{b==='LCC'?'Cost discipline · dense capacity · ancillary revenue':'Multiple cabins · connectivity · yield and service'}</small></span></button>)}
+   </div>
+   {state.businessModel&&<ModelTeachingCard model={state.businessModel}/>}
+  </section>
+
+  {!state.setupComplete&&<section className="card stack">
+   <div className="sectionHead"><div><span className="stepTag">STEP 2</span><h2>Choose Your Base</h2></div>{state.base&&<span className="selectionBadge">{state.base}</span>}</div>
+   <p className="muted">Your base changes market access, airport cost, competition, passenger mix and seasonality. There is no universally best base.</p>
+   <div className="baseGrid">{BASES.map(b=><button key={b.code} className={'baseCard '+(state.base===b.code?'selected':'')} onClick={()=>update({base:b.code})}>
+    <div className="top"><div><span className="airportCode">{b.code}</span><h3>{b.name}</h3></div>{state.base===b.code&&<span className="selectedMark">Selected</span>}</div>
+    <div className="starRows"><span>Market <b>{stars(b.market)}</b></span><span>International <b>{stars(b.international)}</b></span><span>Business <b>{stars(b.business)}</b></span><span>Airport Cost <b>{stars(b.cost)}</b></span><span>Competition <b>{stars(b.competition)}</b></span></div>
+    <div className="prosCons"><p><b>Advantages</b><br/>{b.pros.join(' · ')}</p><p><b>Trade-offs</b><br/>{b.cons.join(' · ')}</p></div>
+   </button>)}</div>
+  </section>}
+
+  <section className="card stack">
+   <div className="sectionHead"><div><span className="stepTag">{state.setupComplete?'FLEET MANAGEMENT':'STEP 3'}</span><h2>{state.setupComplete?'Fleet Management':'Create Your Initial Fleet'}</h2></div><span className={'fleetCounter '+(!state.setupComplete&&startupCount>=2?'good':'')}>{state.setupComplete?`${activeTails.length} active aircraft`:`${startupCount}/6 aircraft selected`}</span></div>
+   {!state.setupComplete?<>
+    <p className="muted">Select between <b>2 and 6 aircraft</b> in any combination. A smaller fleet preserves cash but limits network capacity and operational flexibility. Registrations beginning with <b>TC-</b> are assigned automatically from your airline name.</p>
+    <div className="notice compact">{startupCount<2?`Select at least ${2-startupCount} more aircraft to complete setup.`:startupCount<6?`You may select ${6-startupCount} more startup aircraft, or continue with the fleet you have.`:'You have reached the six-aircraft startup limit.'}</div>
+   </>:<p className="muted">Additional aircraft ordered from Q2 onward are delivered in the following quarter. Each aircraft keeps its unique TC-XXX registration throughout the simulation.</p>}
+
+   <div className="aircraftCatalog">
+   {AIRCRAFT.map(a=>{
+    const tails=state.tails.filter(t=>t.type===a.id&&!t.returnQuarter);
+    const startupTypeCount=tails.filter(t=>t.availableQuarter===1).length;
+    return <article className="aircraftCard" key={a.id}>
+     <div className="aircraftTop">
+      <div><span className="eyebrow">AIRCRAFT TYPE</span><h3>{a.name}</h3><p className="lead">{a.role}</p></div>
+      <div className="seatBox"><small>{state.businessModel==='FSC'?'Default FSC configuration':'LCC configuration'}</small><strong>{state.businessModel==='FSC'?a.fsc:a.lcc}</strong></div>
+     </div>
+     <div className="aircraftFacts">
+      <div><small>Range</small><b>{a.range}</b></div><div><small>Monthly lease</small><b>{money(a.lease)}</b></div><div><small>Fuel efficiency</small><b>{stars(a.eff)}</b></div><div><small>Quarterly commitment</small><b>{money(a.lease*3)}</b></div>
+     </div>
+     <div className="cabinHint"><b>Cabin / interior hint:</b> {a.interior}</div>
+     <div className="threeCols aircraftTeaching">
+      <div><h4>Where it can work well</h4><ul>{a.best.map(x=><li key={x}>{x}</li>)}</ul></div>
+      <div><h4>Advantages</h4><ul>{a.adv.map(x=><li key={x}>{x}</li>)}</ul></div>
+      <div><h4>Trade-offs</h4><ul>{a.con.map(x=><li key={x}>{x}</li>)}</ul></div>
+     </div>
+     {tails.length>0&&<div className="tailList">{tails.map(t=><div className="tailRow" key={t.reg}><div><b>{t.reg}</b><small>{t.availableQuarter>state.quarter?`On order · available Q${t.availableQuarter}`:`${tailDailyHours(state,t.reg).toFixed(1)} h/day currently scheduled`}</small></div>{state.setupComplete?<button type="button" className="linkBtn" onClick={()=>returnAircraft(t.reg)}>Return aircraft</button>:null}</div>)}</div>}
+     {!state.setupComplete?<div className="quantityRow">
+       <div><small>Selected</small><strong>{startupTypeCount}</strong></div>
+       <div className="quantityControl"><button className="squareBtn large" type="button" disabled={startupTypeCount===0} onClick={()=>removeStartupAircraft(a.id)}>−</button><span>{startupTypeCount}</span><button className="squareBtn large" type="button" disabled={startupCount>=6} onClick={()=>addAircraft(a.id)}>+</button></div>
+      </div>:<div className="leaseRow"><div><b>Minimum lease commitment:</b> 4 quarters</div><button className="btn alt" type="button" onClick={()=>addAircraft(a.id)}>Lease another {a.name}</button></div>}
+    </article>
+   })}
+   </div>
+  </section>
+
+  {!state.setupComplete&&<section className="card setupFooter">
+   <div><b>Ready to establish the airline?</b><p className="muted">You can change the airline name, business model, base and startup fleet until you complete setup.</p></div>
+   <button className="btn" disabled={!state.airlineName.trim()||!state.businessModel||!state.base||startupCount<2||startupCount>6} onClick={()=>update({setupComplete:true})}>Complete Airline Setup →</button>
+  </section>}
+
+  {state.setupComplete&&state.base&&activeTails.length>=2&&<section className="card stack">
+   <div className="sectionHead"><div><span className="stepTag">NETWORK PLANNING</span><h2>Browse Markets & Build Your Network</h2></div><span className="selectionBadge">{state.base} base</span></div>
+   <p className="muted">Choose Domestic or International and scroll through the available markets. The game does not assign routes for you. Compare market conditions first, then select only the routes you want to operate.</p>
+   <div className="metrics"><div className="metric"><small>Destinations</small><strong>{activeRoutes.length}</strong></div><div className="metric"><small>Domestic routes</small><strong>{activeRoutes.filter(r=>r.domestic).length}</strong></div><div className="metric"><small>International routes</small><strong>{activeRoutes.filter(r=>!r.domestic).length}</strong></div><div className="metric"><small>Weekly departures</small><strong>{activeRoutes.reduce((a,r)=>a+r.frequency,0)}</strong></div></div>
+   <div className="tabBar"><button className={'tabBtn '+(state.currentTab==='domestic'?'selected':'')} onClick={()=>update({currentTab:'domestic'})}>Domestic Markets</button><button className={'tabBtn '+(state.currentTab==='international'?'selected':'')} onClick={()=>update({currentTab:'international'})}>International Markets</button></div>
+   <div className="marketList">
+   {markets.map(m=>{
+    const r=state.routes[m.destination]; const tail=r?state.tails.find(t=>t.reg===r.tail):undefined;
+    const cs=r&&tail&&state.businessModel==='FSC'?CabinSeats(tail.type,r.cabinMode||'balanced',r.customC):null;
+    const priceMin=Math.max(25,Math.round(m.refFare*.55/5)*5); const priceMax=Math.round(m.refFare*1.8/5)*5;
+    const bMin=Math.max(80,Math.round(m.refFare*1.5/10)*10); const bMax=Math.round(m.refFare*5/10)*10;
+    return <article className={'marketCard '+(r?'selectedRoute':'')} key={m.destination}>
+     <div className="marketTop">
+      <div><span className="routeCode">{state.base} → {m.destination}</span><h3>{m.name}</h3><p>{m.distance} km</p></div>
+      <div className="forecastBox"><small>Market reference fare</small><b>{money(m.refFare)}</b><small>Estimated market LF</small><strong>{m.lf[0]}–{m.lf[1]}%</strong></div>
+     </div>
+     <div className="marketFacts"><span>Demand <b>{m.demand}</b></span><span>Business share <b>{m.business}%</b></span><span>Competition <b>{stars(m.competition)}</b></span><span>Seasonality <b>{stars(m.seasonality)}</b></span></div>
+     {!r?<button className="btn" onClick={()=>addRoute(m.destination)}>Select This Route</button>:<>
+      <div className="routeEditor">
+       <label className="fieldLabel">Aircraft / tail
+        <select className="input" disabled={r.status==='suspended'} value={r.tail} onChange={e=>setRoute(m.destination,{tail:e.target.value})}>
+         {activeTails.map(t=><option key={t.reg} value={t.reg}>{t.reg} · {AIRCRAFT.find(a=>a.id===t.type)?.name} · {Math.max(0,HARD_HOURS_DAY-tailDailyHours(state,t.reg,m.destination)).toFixed(1)} h/day free before this route</option>)}
+        </select>
+       </label>
+       <FrequencyControl state={state} route={r} destination={m.destination} disabled={r.status==='suspended'} onChange={v=>setRoute(m.destination,{frequency:v})}/>
+       <FareControl label="Economy Fare (Y)" value={r.economyFare} min={priceMin} max={priceMax} disabled={r.status==='suspended'} onChange={v=>setRoute(m.destination,{economyFare:v})}/>
+       {state.businessModel==='FSC'?<>
+        <FareControl label="Business Fare (C)" value={r.businessFare||Math.round(m.refFare*3)} min={bMin} max={bMax} disabled={r.status==='suspended'} onChange={v=>setRoute(m.destination,{businessFare:v})}/>
+        <label className="fieldLabel">Cabin allocation<select className="input" disabled={r.status==='suspended'} value={r.cabinMode} onChange={e=>setRoute(m.destination,{cabinMode:e.target.value as any})}><option value="economy">Economy-heavy</option><option value="balanced">Balanced (default)</option><option value="premium">Premium-heavy</option><option value="custom">Custom</option></select></label>
+        <label className="fieldLabel">FSC service level<select className="input" disabled={r.status==='suspended'} value={r.serviceLevel} onChange={e=>setRoute(m.destination,{serviceLevel:e.target.value as any})}><option>Basic</option><option>Standard</option><option>Premium</option></select></label>
+        {r.cabinMode==='custom'&&cs&&<div className="customCabin"><div className="customCabinHead"><div><b>Custom Cabin Allocation</b><p>1 C seat uses the simplified cabin space of 2 Y seats.</p></div><span>{cs.c}C + {cs.y}Y seats</span></div><div className="grid"><label>Business Class seats (C)<input className="input" type="number" min={0} value={cs.c} onChange={e=>setRoute(m.destination,{customC:Number(e.target.value)})}/></label><label>Economy Class seats (Y)<input className="input" type="number" min={0} value={cs.y} onChange={e=>setRoute(m.destination,{customY:Number(e.target.value)})}/></label></div></div>}
+       </>:<label className="fieldLabel">Ancillary strategy<select className="input" disabled={r.status==='suspended'} value={r.ancillary} onChange={e=>setRoute(m.destination,{ancillary:e.target.value as any})}><option>Low</option><option>Medium</option><option>High</option></select></label>}
+      </div>
+      <div className="routeActions"><span className={'statusPill '+r.status}>{r.status==='active'?'Active route':'Suspended'}</span><button className="btn alt" onClick={()=>suspend(m.destination)}>{r.status==='active'?'Suspend Route':'Reactivate Route'}</button></div>
+      {state.results.some(q=>q.routeResults.some(x=>x.destination===m.destination))&&<details className="historyDetails"><summary>View route history</summary><div style={{overflowX:'auto'}}><table cellPadding="7"><thead><tr><th>Quarter</th><th>Aircraft</th><th>Freq</th><th>Y fare</th><th>C fare</th><th>LF</th><th>Operating result</th><th>BELF</th></tr></thead><tbody>{state.results.map(q=>{const h=q.routeResults.find(x=>x.destination===m.destination);if(!h)return null;const d=q.routeDecisions?.[m.destination];return <tr key={q.quarter}><td>Q{q.quarter}</td><td>{d?.tail||'—'}</td><td>{d?.frequency??'—'}</td><td>{d?money(d.economyFare):'—'}</td><td>{d?.businessFare?money(d.businessFare):'—'}</td><td>{pct(h.loadFactor)}</td><td>{money(h.operatingResult)}</td><td>{pct(h.belf)}</td></tr>})}</tbody></table></div></details>}
+     </>}
+    </article>
+   })}
+   </div>
+  </section>}
+
+  {state.setupComplete&&<section className="card stack">
+   <div className="sectionHead"><div><span className="stepTag">OPERATIONS</span><h2>Operational Policy</h2></div></div>
+   <p className="muted">These choices represent management-level trade-offs. Select an option to see what it means, why you might choose it, and what you give up in return.</p>
+   <div className="operationsGrid">
+    <div className="operationBlock"><label><b>Schedule Buffer</b><select className="input" value={state.operations.scheduleBuffer} onChange={e=>update({operations:{...state.operations,scheduleBuffer:e.target.value as any}})}><option>Lean</option><option>Balanced</option><option>High</option></select></label><OpsCard group="scheduleBuffer" value={state.operations.scheduleBuffer}/></div>
+    <div className="operationBlock"><label><b>Crew Reserve</b><select className="input" value={state.operations.crewReserve} onChange={e=>update({operations:{...state.operations,crewReserve:e.target.value as any}})}><option>Lean</option><option>Standard</option><option>High</option></select></label><OpsCard group="crewReserve" value={state.operations.crewReserve}/></div>
+    <div className="operationBlock"><label><b>Maintenance Approach</b><select className="input" value={state.operations.maintenance} onChange={e=>update({operations:{...state.operations,maintenance:e.target.value as any}})}><option>Cost-focused</option><option>Balanced</option><option>Reliability-focused</option></select></label><OpsCard group="maintenance" value={state.operations.maintenance}/></div>
+   </div>
+  </section>}
+
+  {state.setupComplete&&<>
+   <section className="card stack"><div className="sectionHead"><div><span className="stepTag">DECISION JOURNAL</span><h2>Management Reflection</h2></div></div><p className="muted">{mode==='assessment'?'Both entries are required before Assessment submission.':'Optional in Practice Mode.'}</p><label>What was the most important management decision you made this quarter?<textarea className="input" maxLength={300} rows={3} value={journal.mainDecision} onChange={e=>setJournal({...journal,mainDecision:e.target.value})}/></label><label>How did this quarter&apos;s market development influence your decisions?<textarea className="input" maxLength={300} rows={3} value={journal.reflection} onChange={e=>setJournal({...journal,reflection:e.target.value})}/></label></section>
+   <section className="card submitCard"><div><h3>Ready to close Q{state.quarter}?</h3><p className="muted">Submitted Assessment quarters cannot be edited. Review routes, aircraft utilisation, fares, cabin allocation and Operations choices first.</p>{submitMsg&&<div className="warn">{submitMsg}</div>}</div><button className="btn bigBtn" onClick={submitQuarter}>Submit Q{state.quarter} & Calculate Results</button></section>
+  </>}
+
+  {state.results.length>0&&<History state={state}/>}
  </main>
 }
 
-function History({state}:{state:GameState}){return <section className="card stack"><h2>Performance History</h2><div style={{overflowX:'auto'}}><table cellPadding="8"><thead><tr><th>Q</th><th>Profit</th><th>Cash</th><th>LF</th><th>RASK</th><th>CASK</th><th>OTP</th><th>Strategic Fit</th></tr></thead><tbody>{state.results.map(r=><tr key={r.quarter}><td>Q{r.quarter}</td><td>{money(r.operatingProfit)}</td><td>{money(r.cash)}</td><td>{pct(r.loadFactor)}</td><td>{cent(r.rask)}</td><td>{cent(r.cask)}</td><td>{pct(r.otp)}</td><td>{r.strategicFit.toFixed(0)}</td></tr>)}</tbody></table></div></section>}
+function History({state}:{state:GameState}){
+ return <section className="card stack"><div className="sectionHead"><div><span className="stepTag">HISTORY</span><h2>Performance History</h2></div></div><div style={{overflowX:'auto'}}><table cellPadding="8"><thead><tr><th>Q</th><th>Profit</th><th>Cash</th><th>LF</th><th>RASK</th><th>CASK</th><th>OTP</th><th>Strategic Fit</th></tr></thead><tbody>{state.results.map(r=><tr key={r.quarter}><td>Q{r.quarter}</td><td>{money(r.operatingProfit)}</td><td>{money(r.cash)}</td><td>{pct(r.loadFactor)}</td><td>{cent(r.rask)}</td><td>{cent(r.cask)}</td><td>{pct(r.otp)}</td><td>{r.strategicFit.toFixed(0)}</td></tr>)}</tbody></table></div></section>
+}
 
 function QuarterReview({result,state,onContinue}:{result:QuarterResult;state:GameState;onContinue:()=>void}){
- const final=result.quarter===8;return <main className="shell stack"><div className="card"><h1>{final?'Final Board Review':`Q${result.quarter} Results`}</h1><p className="muted">{result.eventName}</p>{result.emergencyFinancingUsed&&<div className="danger"><b>Liquidity Crisis:</b> €10 million emergency financing was injected. This protects continuity but damages financial performance.</div>}</div>
- <section className="card stack"><h2>Quarter Performance</h2><div className="metrics"><div className="metric"><small>Operating Profit</small><strong>{money(result.operatingProfit)}</strong></div><div className="metric"><small>Cash</small><strong>{money(result.cash)}</strong></div><div className="metric"><small>Load Factor</small><strong>{pct(result.loadFactor)}</strong></div><div className="metric"><small>Quarter Score</small><strong>{result.finalQuarterScore.toFixed(1)}</strong></div></div></section>
- <section className="card stack"><h2>Learn from the KPIs</h2><div className="grid"><div className="card"><h3>RASK · {cent(result.rask)}</h3><KpiHelp id="rask"/></div><div className="card"><h3>CASK · {cent(result.cask)}</h3><KpiHelp id="cask"/></div><div className="card"><h3>Load Factor · {pct(result.loadFactor)}</h3><KpiHelp id="loadFactor"/></div><div className="card"><h3>OTP · {pct(result.otp)}</h3><KpiHelp id="otp"/></div></div><div className="notice"><b>How to read this quarter:</b> First compare RASK with CASK. Then compare each route's actual Load Factor with BELF. A route may make a positive direct contribution and still have a negative operating result after fixed fleet costs are allocated.</div></section>
- <section className="card stack"><h2>Management Scores</h2><div className="metrics"><div className="metric"><small>Financial</small><strong>{result.financialScore.toFixed(0)}</strong></div><div className="metric"><small>Strategic Fit</small><strong>{result.strategicFit.toFixed(0)}</strong></div><div className="metric"><small>Commercial</small><strong>{result.commercialScore.toFixed(0)}</strong></div><div className="metric"><small>Operations</small><strong>{result.operationsScore.toFixed(0)}</strong></div><div className="metric"><small>Customer</small><strong>{result.customerScore.toFixed(0)}</strong></div><div className="metric"><small>Resilience</small><strong>{result.resilienceScore.toFixed(0)}</strong></div></div></section>
- <section className="card stack"><h2>Route Results</h2>{result.routeResults.map(r=><div className="card stack" key={r.destination}><div className="top"><div><h3>{state.base} → {r.destination}</h3><p>Passengers {num(r.passengers)} · LF {pct(r.loadFactor)} · BELF {pct(r.belf)}</p>{r.businessLoadFactor!==undefined&&<p>C Load Factor {pct(r.businessLoadFactor)} · Y Load Factor {pct(r.economyLoadFactor||0)}</p>}</div><div><b>{money(r.operatingResult)}</b><br/><span className="muted">Operating result</span></div></div><div className="metrics"><div className="metric"><small>Route contribution</small><strong>{money(r.contribution)}</strong></div><div className="metric"><small>Unserved demand</small><strong>{num(r.unservedDemand)}</strong></div><div className="metric"><small>RASK</small><strong>{cent(r.rask)}</strong></div><div className="metric"><small>Direct CASK</small><strong>{cent(r.cask)}</strong></div></div><KpiHelp id="belf"/><KpiHelp id="contribution"/><KpiHelp id="unserved"/></div>)}</section>
- {final?<FinalReview state={state}/>:<section className="card stack"><h2>Next Step</h2><p>Use these results to revise routes, TC-XXX aircraft assignments, frequencies, fares, cabin allocation, fleet and Operations choices for Q{result.quarter+1}.</p><button className="btn" onClick={onContinue}>Begin Q{result.quarter+1} Planning & Adjustments →</button></section>}
- </main>}
+ const final=result.quarter===8;
+ return <main className="shell stack">
+  <header className="gameHeader"><div><span className="eyebrow">{final?'FINAL BOARD REVIEW':'QUARTER REVIEW'}</span><h1>{final?'Two-Year Management Review':`Q${result.quarter} Results`}</h1><p className="muted">{result.eventName}</p></div>{!final&&<span className="quarterBadge">Q{result.quarter}/8 complete</span>}</header>
+  {result.emergencyFinancingUsed&&<div className="danger"><b>Liquidity Crisis:</b> €10 million emergency financing was injected. This protects continuity but damages financial performance.</div>}
+  <section className="card stack"><h2>Quarter Performance</h2><div className="metrics"><div className="metric"><small>Operating Profit</small><strong>{money(result.operatingProfit)}</strong></div><div className="metric"><small>Cash</small><strong>{money(result.cash)}</strong></div><div className="metric"><small>Load Factor</small><strong>{pct(result.loadFactor)}</strong></div><div className="metric"><small>Quarter Score</small><strong>{result.finalQuarterScore.toFixed(1)}</strong></div></div></section>
+  <section className="card stack"><h2>Learn from the KPIs</h2><p className="muted">Use the explanations below to diagnose the quarter before you change the airline for the next planning period.</p><div className="grid"><div className="card"><h3>RASK · {cent(result.rask)}</h3><KpiHelp id="rask"/></div><div className="card"><h3>CASK · {cent(result.cask)}</h3><KpiHelp id="cask"/></div><div className="card"><h3>Load Factor · {pct(result.loadFactor)}</h3><KpiHelp id="loadFactor"/></div><div className="card"><h3>OTP · {pct(result.otp)}</h3><KpiHelp id="otp"/></div></div><div className="notice"><b>How to read this quarter:</b> First compare RASK with CASK. Then compare each route&apos;s actual Load Factor with BELF. A route may make a positive direct contribution and still have a negative operating result after fixed fleet costs are allocated.</div></section>
+  <section className="card stack"><h2>Management Scores</h2><div className="metrics"><div className="metric"><small>Financial</small><strong>{result.financialScore.toFixed(0)}</strong></div><div className="metric"><small>Strategic Fit</small><strong>{result.strategicFit.toFixed(0)}</strong></div><div className="metric"><small>Commercial</small><strong>{result.commercialScore.toFixed(0)}</strong></div><div className="metric"><small>Operations</small><strong>{result.operationsScore.toFixed(0)}</strong></div><div className="metric"><small>Customer</small><strong>{result.customerScore.toFixed(0)}</strong></div><div className="metric"><small>Resilience</small><strong>{result.resilienceScore.toFixed(0)}</strong></div></div></section>
+  <section className="card stack"><h2>Route Results</h2>{result.routeResults.map(r=><div className="card stack" key={r.destination}><div className="top"><div><h3>{state.base} → {r.destination}</h3><p>Passengers {num(r.passengers)} · LF {pct(r.loadFactor)} · BELF {pct(r.belf)}</p>{r.businessLoadFactor!==undefined&&<p>C Load Factor {pct(r.businessLoadFactor)} · Y Load Factor {pct(r.economyLoadFactor||0)}</p>}</div><div><b>{money(r.operatingResult)}</b><br/><span className="muted">Operating result</span></div></div><div className="metrics"><div className="metric"><small>Route contribution</small><strong>{money(r.contribution)}</strong></div><div className="metric"><small>Unserved demand</small><strong>{num(r.unservedDemand)}</strong></div><div className="metric"><small>RASK</small><strong>{cent(r.rask)}</strong></div><div className="metric"><small>Direct CASK</small><strong>{cent(r.cask)}</strong></div></div><KpiHelp id="belf"/><KpiHelp id="contribution"/><KpiHelp id="unserved"/></div>)}</section>
+  {final?<FinalReview state={state}/>:<section className="card nextPlanning"><div><h2>Plan Q{result.quarter+1}</h2><p>Use these results to revise routes, specific TC-XXX aircraft assignments, weekly frequency, fares, FSC cabin allocation, fleet size and Operations choices.</p></div><button className="btn bigBtn" onClick={onContinue}>Begin Q{result.quarter+1} Planning & Adjustments →</button></section>}
+ </main>
+}
 
-function FinalReview({state}:{state:GameState}){return <section className="card stack"><h2>Two-Year Management Review</h2><div className="metric"><small>Final Score</small><strong>{state.finalScore?.toFixed(1)??'—'} / 100</strong></div><h3>Your Decision Journal</h3>{state.journals.map(j=>{const r=state.results.find(x=>x.quarter===j.quarter);return <div className="card" key={j.quarter}><b>Q{j.quarter}</b><p><b>Your main decision:</b> {j.mainDecision}</p><p><b>Your reflection:</b> {j.reflection}</p>{r&&<p className="muted">Actual outcome: Profit {money(r.operatingProfit)} · LF {pct(r.loadFactor)} · RASK {cent(r.rask)} vs CASK {cent(r.cask)} · Strategic Fit {r.strategicFit.toFixed(0)}/100</p>}</div>})}</section>}
+function FinalReview({state}:{state:GameState}){
+ return <section className="card stack"><h2>Two-Year Management Review</h2><div className="metric finalScore"><small>Final Score</small><strong>{state.finalScore?.toFixed(1)??'—'} / 100</strong></div><h3>Your Decision Journal</h3>{state.journals.map(j=>{const r=state.results.find(x=>x.quarter===j.quarter);return <div className="card" key={j.quarter}><b>Q{j.quarter}</b><p><b>Your main decision:</b> {j.mainDecision}</p><p><b>Your reflection:</b> {j.reflection}</p>{r&&<p className="muted">Actual outcome: Profit {money(r.operatingProfit)} · LF {pct(r.loadFactor)} · RASK {cent(r.rask)} vs CASK {cent(r.cask)} · Strategic Fit {r.strategicFit.toFixed(0)}/100</p>}</div>})}</section>
+}
