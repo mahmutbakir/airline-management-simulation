@@ -1,1 +1,118 @@
-:root{--bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#687386;--line:#dce2ea;--accent:#214f8b;--soft:#eaf1fa}*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}a{color:inherit}.shell{max-width:1100px;margin:auto;padding:22px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.btn{display:inline-block;border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:white;font-weight:700;text-decoration:none;cursor:pointer}.btn.alt{background:white;color:var(--text);border:1px solid var(--line)}.input{width:100%;padding:11px;border:1px solid var(--line);border-radius:10px}.stack>*+*{margin-top:12px}.muted{color:var(--muted)}.top{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:18px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:700px){.grid,.kpis{grid-template-columns:1fr}}.pills{display:flex;gap:8px;flex-wrap:wrap}.pill{display:inline-block;padding:6px 9px;border-radius:999px;background:var(--soft);font-size:.86rem}.notice{padding:12px;border:1px solid #cfdbea;background:#f4f8fd;border-radius:12px}.warn{padding:12px;border:1px solid #ecd7a0;background:#fff9e9;border-radius:12px}.danger{padding:12px;border:1px solid #e8b9b9;background:#fff2f2;border-radius:12px}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{border:1px solid var(--line);border-radius:12px;padding:12px;background:white}.metric small{display:block;color:var(--muted);margin-bottom:5px}.metric strong{font-size:1.25rem}.helpbox{border-left:4px solid var(--accent);padding:12px 14px;background:#f7faff;border-radius:8px}.effect{display:inline-block;margin:3px 4px 3px 0;padding:5px 8px;background:#eef3f8;border-radius:999px;font-size:.84rem}.routegrid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.divider{height:1px;background:var(--line);margin:10px 0}details summary{cursor:pointer;font-weight:700;color:var(--accent)}table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}@media(max-width:700px){.metrics,.routegrid{grid-template-columns:1fr}}
+:root{
+ --bg:#f4f6f9;--card:#fff;--text:#172033;--muted:#657084;--line:#dbe1e9;
+ --accent:#184c84;--accent2:#0f365f;--soft:#edf4fb;--good:#24734b;--goodbg:#edf8f2;
+ --warn:#936a0d;--warnbg:#fff8e8;--danger:#9d3434;--dangerbg:#fff1f1;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+a{color:inherit}
+button,input,select,textarea{font:inherit}
+button:disabled{opacity:.45;cursor:not-allowed}
+.shell{max-width:1180px;margin:auto;padding:24px}
+.stack>*+*{margin-top:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 2px 7px rgba(30,50,80,.035)}
+h1,h2,h3,h4{line-height:1.15;margin-top:0}
+h1{font-size:2rem;margin-bottom:6px} h2{font-size:1.4rem;margin-bottom:8px} h3{margin-bottom:6px}
+p{margin-top:5px;margin-bottom:7px}
+.lead{font-size:1.05rem;color:#36445a}
+.muted{color:var(--muted)} .smallText{font-size:.84rem}
+.eyebrow,.stepTag{font-size:.72rem;font-weight:800;letter-spacing:.1em;color:var(--accent)}
+.gameHeader,.top,.sectionHead,.aircraftTop,.marketTop,.controlTitle,.customCabinHead,.leaseRow,.routeActions,.setupFooter,.submitCard,.nextPlanning{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.gameHeader{padding:8px 2px 2px}
+.saveBadge,.quarterBadge,.selectionBadge,.fleetCounter,.statusPill{border:1px solid var(--line);background:white;border-radius:999px;padding:7px 11px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.fleetCounter.good{background:var(--goodbg);border-color:#b8ddca;color:var(--good)}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:11px;padding:11px 15px;background:var(--accent);color:white;font-weight:750;text-decoration:none;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--accent2)}
+.btn.alt{background:white;color:var(--text);border:1px solid var(--line)}
+.btn.alt:hover:not(:disabled){background:#f7f9fc}
+.bigBtn{padding:14px 19px}
+.input{width:100%;padding:11px 12px;border:1px solid #cfd6e0;border-radius:10px;background:white;color:var(--text)}
+.input:focus,.numberInput:focus{outline:2px solid #9ec0e4;outline-offset:1px;border-color:var(--accent)}
+.fieldLabel{font-weight:700}.fieldLabel>.input,.fieldLabel>textarea{display:block;margin-top:6px;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.threeCols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.modelChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.modelChoice{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;text-align:left;cursor:pointer;display:flex;gap:13px;align-items:center;color:var(--text)}
+.modelChoice.selected{border:2px solid var(--accent);background:#f3f8fd}
+.modelChoice small{display:block;color:var(--muted);margin-top:4px}
+.modelCode{min-width:52px;height:52px;border-radius:12px;background:var(--soft);display:flex;align-items:center;justify-content:center;font-size:1.05rem;font-weight:850;color:var(--accent)}
+.modelGuide{background:linear-gradient(135deg,#f7fbff,#eef5fc);border:1px solid #ccdaea;border-radius:15px;padding:18px}
+.modelGuide ul,.aircraftTeaching ul{padding-left:19px;margin:8px 0}
+.questionBox{background:white;border:1px solid #d3dfec;border-radius:11px;padding:12px}
+.baseGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.baseCard{background:white;border:1px solid var(--line);border-radius:15px;padding:17px;text-align:left;cursor:pointer;color:var(--text)}
+.baseCard.selected{border:2px solid var(--accent);background:#f6faff}
+.airportCode,.routeCode{display:inline-block;font-weight:900;color:var(--accent);letter-spacing:.04em;margin-bottom:4px}
+.selectedMark{font-size:.78rem;font-weight:800;color:var(--good)}
+.starRows{display:grid;grid-template-columns:1fr 1fr;gap:5px 12px;font-size:.88rem}
+.starRows span{display:flex;justify-content:space-between;gap:9px}
+.starRows b{color:#c78b17;letter-spacing:-.05em}
+.prosCons{border-top:1px solid var(--line);margin-top:12px;padding-top:8px;font-size:.88rem}
+.aircraftCatalog,.marketList{display:flex;flex-direction:column;gap:15px}
+.aircraftCard,.marketCard{border:1px solid var(--line);border-radius:17px;padding:19px;background:white}
+.aircraftTop{align-items:flex-start}
+.seatBox,.forecastBox{text-align:right;background:#f4f8fc;border:1px solid #d8e3ef;border-radius:12px;padding:11px 13px;min-width:190px}
+.seatBox small,.forecastBox small{display:block;color:var(--muted)}
+.seatBox strong,.forecastBox strong{display:block;font-size:1.08rem;margin:3px 0}
+.aircraftFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.aircraftFacts>div{background:#fafbfc;border:1px solid #e6e9ee;border-radius:10px;padding:10px}
+.aircraftFacts small{display:block;color:var(--muted);margin-bottom:4px}
+.cabinHint{padding:11px 12px;background:#f7f8fa;border-radius:10px;margin-bottom:13px}
+.aircraftTeaching h4{margin-bottom:5px}
+.tailList{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.tailRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #edf0f3}
+.tailRow small{display:block;color:var(--muted)}
+.linkBtn{border:0;background:transparent;color:var(--accent);font-weight:750;cursor:pointer}
+.quantityRow{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:13px}
+.quantityRow small{display:block;color:var(--muted)} .quantityRow strong{font-size:1.5rem}
+.quantityControl,.compoundControl{display:flex;align-items:center;gap:8px}
+.quantityControl>span{min-width:30px;text-align:center;font-size:1.2rem;font-weight:800}
+.squareBtn{width:40px;height:40px;border-radius:9px;border:1px solid #cfd6e0;background:white;font-weight:900;font-size:1.1rem;cursor:pointer}
+.squareBtn.large{width:44px;height:44px}
+.notice,.warn,.danger{padding:13px;border-radius:12px}
+.notice{border:1px solid #cfdbea;background:#f4f8fd}
+.warn{border:1px solid #ecd7a0;background:var(--warnbg);color:#65490a}
+.danger{border:1px solid #e8b9b9;background:var(--dangerbg);color:#7d2a2a}
+.compact{padding:9px 11px}
+.metrics,.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.metric{border:1px solid var(--line);border-radius:12px;padding:12px;background:white}
+.metric small{display:block;color:var(--muted);margin-bottom:5px}
+.metric strong{font-size:1.25rem}
+.tabBar{display:flex;gap:7px;border-bottom:1px solid var(--line);padding-bottom:10px}
+.tabBtn{border:1px solid var(--line);background:white;border-radius:999px;padding:9px 14px;font-weight:750;cursor:pointer}
+.tabBtn.selected{background:var(--accent);border-color:var(--accent);color:white}
+.marketCard.selectedRoute{border-color:#a9bfd8}
+.marketTop{align-items:flex-start}
+.marketFacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0 14px}
+.marketFacts span{background:#fafbfc;border:1px solid #e4e8ee;padding:9px;border-radius:9px;font-size:.88rem}
+.routeEditor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;border-top:1px solid var(--line);padding-top:15px}
+.controlBlock{border:1px solid #e1e5eb;background:#fafbfd;border-radius:12px;padding:12px}
+.controlValue{font-weight:800;color:var(--accent)}
+.numberInput{width:95px;padding:9px;border:1px solid #cfd6e0;border-radius:9px;text-align:center}
+.range{width:100%;margin:11px 0 3px;accent-color:var(--accent)}
+.rangeEnds,.frequencyMeta{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:.78rem;flex-wrap:wrap}
+.customCabin{grid-column:1/-1;background:#f5f9fd;border:1px solid #ceddeb;border-radius:13px;padding:13px}
+.customCabinHead span{font-weight:850;color:var(--accent)}
+.routeActions{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.statusPill.active{background:var(--goodbg);color:var(--good);border-color:#b8ddca}
+.statusPill.suspended{background:#f3f3f4;color:#686c73}
+.historyDetails,.teachDetails{margin-top:8px}
+details summary{cursor:pointer;font-weight:750;color:var(--accent)}
+.helpbox{border-left:4px solid var(--accent);padding:12px 14px;background:#f7faff;border-radius:8px;margin-top:8px}
+.effect{display:inline-block;margin:3px 4px 3px 0;padding:5px 8px;background:#eef3f8;border-radius:999px;font-size:.84rem}
+.operationsGrid{display:grid;grid-template-columns:1fr;gap:14px}
+.operationBlock{border:1px solid var(--line);border-radius:14px;padding:14px;background:#fbfcfd}
+.setupFooter,.submitCard,.nextPlanning{align-items:center}
+.finalScore{max-width:260px}
+table{border-collapse:collapse;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;padding:8px}
+@media(max-width:800px){
+ .shell{padding:14px}
+ .gameHeader,.top,.sectionHead,.aircraftTop,.marketTop,.customCabinHead,.leaseRow,.routeActions,.setupFooter,.submitCard,.nextPlanning{align-items:stretch;flex-direction:column}
+ .grid,.modelChoices,.baseGrid,.threeCols,.routeEditor,.metrics,.kpis,.aircraftFacts,.marketFacts{grid-template-columns:1fr}
+ .seatBox,.forecastBox{text-align:left;min-width:0}
+ .starRows{grid-template-columns:1fr}
+ .tabBar{overflow-x:auto}
+ .frequencyMeta{flex-direction:column}
+ .btn.bigBtn{width:100%}
+}
