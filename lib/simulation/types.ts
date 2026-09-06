@@ -96,6 +96,11 @@ export type QuarterResult = {
   emergencyFinancingUsed:boolean;
   routeResults:RouteResult[];
   routeDecisions?:Record<string,RouteDecision>;
+  modelBenefitPct?:number;
+  decisionFeedback?:{
+    good:string[];
+    bad:string[];
+  };
 };
 
 export type JournalEntry = {
@@ -121,6 +126,7 @@ export type GameState = {
   results:QuarterResult[];
   journals:JournalEntry[];
   finalScore?:number;
+  eventOrder?:string[];
 };
 
 export const initialGameState:GameState={

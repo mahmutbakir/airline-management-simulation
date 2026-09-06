@@ -9,15 +9,18 @@ export const BASES:{code:BaseCode;name:string;market:number;international:number
 ];
 
 export const AIRCRAFT=[
- {id:'E190E2',name:'Embraer E190-E2',lcc:'114 economy seats',fsc:'8C + 96Y seats',range:'~5,300 km',lease:210000,eff:5,role:'Thin routes',interior:'Smaller narrowbody cabin with lower total capacity.',best:['Thin domestic routes','Lower-demand international markets'],adv:['Right-sizing','Lower capacity risk'],con:['Higher unit cost than larger narrowbodies on dense routes']},
- {id:'A220300',name:'Airbus A220-300',lcc:'145 economy seats',fsc:'12C + 120Y seats',range:'~6,300 km',lease:270000,eff:5,role:'Thin-medium routes',interior:'Modern five-abreast cabin with strong passenger comfort.',best:['Thin-to-medium international routes','Business-oriented smaller markets'],adv:['Efficient','Flexible capacity'],con:['Less scale on dense trunk routes']},
- {id:'A320N',name:'Airbus A320neo',lcc:'186 economy seats',fsc:'12C + 150Y seats',range:'~6,300 km',lease:330000,eff:5,role:'Core narrowbody',interior:'Standard single-aisle cabin suitable for broad short/medium-haul use.',best:['Domestic trunk routes','Medium/high-demand European routes'],adv:['Versatile','Strong fleet-family commonality'],con:['Can be too large for thin routes']},
- {id:'B38M',name:'Boeing 737 MAX 8',lcc:'189 economy seats',fsc:'12C + 153Y seats',range:'~6,500 km',lease:330000,eff:5,role:'Core narrowbody',interior:'Single-aisle cabin with similar market role to the A320neo.',best:['Domestic trunk routes','Medium/high-demand international routes'],adv:['High capacity','Efficient'],con:['Mixed fleet with Airbus increases complexity']},
- {id:'A321N',name:'Airbus A321neo',lcc:'220 economy seats',fsc:'16C + 180Y seats',range:'~7,400 km',lease:410000,eff:5,role:'Dense routes',interior:'Longer narrowbody cabin providing materially higher seat capacity.',best:['Very dense domestic routes','High-volume European markets'],adv:['Low unit cost when full','High revenue capacity'],con:['High overcapacity risk']},
- {id:'A321LR',name:'Airbus A321LR',lcc:'206 economy seats',fsc:'16C + 168Y seats',range:'Long-range narrowbody',lease:460000,eff:4,role:'Long thin routes',interior:'Long-range narrowbody configuration trading some density for range.',best:['Longer international sectors','Long thin FSC markets'],adv:['Range','Narrowbody economics'],con:['Higher lease cost','Range capability can be wasted on short sectors']}
+ {id:'A220300',name:'Airbus A220-300',lcc:'145 economy seats',fsc:'12C + 120Y seats',range:'~6,300 km',rangeKm:6300,lease:270000,eff:5,category:'narrowbody',role:'Thin and medium routes',interior:'Modern five-abreast cabin. Good comfort with lower capacity than an A320.',best:['Thin-to-medium international routes','Business-oriented smaller markets'],adv:['Efficient','Flexible capacity','Lower capacity risk'],con:['Less scale on very busy routes']},
+ {id:'A320N',name:'Airbus A320neo',lcc:'186 economy seats',fsc:'12C + 150Y seats',range:'~6,300 km',rangeKm:6300,lease:330000,eff:5,category:'narrowbody',role:'Core narrowbody',interior:'Standard single-aisle cabin for short- and medium-haul flying.',best:['Domestic trunk routes','Medium/high-demand European routes'],adv:['Versatile','Efficient','Strong Airbus family commonality'],con:['Can be too large for thin routes']},
+ {id:'B738',name:'Boeing 737-800',lcc:'189 economy seats',fsc:'12C + 153Y seats',range:'~5,765 km',rangeKm:5765,lease:245000,eff:3,category:'narrowbody',role:'Low-cost workhorse',interior:'Six-abreast single-aisle cabin. Older but widely used and relatively cheap to lease.',best:['LCC domestic networks','European leisure and Visiting Friends and Relatives (VFR) markets'],adv:['Lower lease cost','Large global operating base','Good capacity for LCC use'],con:['Higher fuel burn than newer narrowbodies','Shorter range than the MAX 8']},
+ {id:'B38M',name:'Boeing 737 MAX 8',lcc:'189 economy seats',fsc:'12C + 153Y seats',range:'~6,500 km',rangeKm:6500,lease:330000,eff:5,category:'narrowbody',role:'Modern core narrowbody',interior:'Six-abreast single-aisle cabin with a similar market role to the A320neo.',best:['Domestic trunk routes','Medium/high-demand international routes'],adv:['Efficient','Good range','High capacity'],con:['A mixed Boeing/Airbus fleet increases complexity']},
+ {id:'A321N',name:'Airbus A321neo',lcc:'220 economy seats',fsc:'16C + 180Y seats',range:'~7,400 km',rangeKm:7400,lease:410000,eff:5,category:'narrowbody',role:'Dense narrowbody routes',interior:'Longer single-aisle cabin with much more seat capacity.',best:['Very dense domestic routes','High-volume European markets','Longer regional routes'],adv:['Low unit cost when well filled','High revenue capacity'],con:['High overcapacity risk on weak routes']},
+ {id:'A333',name:'Airbus A330-300',lcc:'360 economy seats',fsc:'30C + 270Y seats',range:'~11,750 km',rangeKm:11750,lease:500000,eff:3,category:'widebody',role:'Value long-haul widebody',interior:'Twin-aisle cabin with high capacity. A proven aircraft for regional widebody and long-haul flying.',best:['High-demand medium/long-haul routes','Long-haul markets where lease cost matters'],adv:['Large capacity','Lower lease cost than newer widebodies','Good cargo potential'],con:['Higher fuel burn than newer widebodies','Too large for thin markets']},
+ {id:'B789',name:'Boeing 787-9 Dreamliner',lcc:'350 economy seats',fsc:'30C + 270Y seats',range:'~15,370 km',rangeKm:15370,lease:720000,eff:5,category:'widebody',role:'Efficient long-haul widebody',interior:'Modern twin-aisle cabin with large windows and strong long-haul efficiency.',best:['JFK, NRT and BKK-type long-haul markets','Long routes with medium-to-high demand'],adv:['Very long range','Strong fuel efficiency for a widebody','Good long-haul flexibility'],con:['High lease cost','Requires strong long-haul revenue']},
+ {id:'A359',name:'Airbus A350-900',lcc:'360 economy seats',fsc:'32C + 300Y seats',range:'~15,750 km',rangeKm:15750,lease:760000,eff:5,category:'widebody',role:'Modern long-haul flagship',interior:'Modern twin-aisle Airspace cabin with high comfort and efficient long-range performance.',best:['High-value long-haul routes','JFK, NRT and BKK-type markets'],adv:['Excellent range','Strong fuel efficiency','High passenger comfort'],con:['High lease cost','Large capacity needs strong demand']},
+ {id:'B77W',name:'Boeing 777-300ER',lcc:'396 economy seats',fsc:'40C + 340Y seats',range:'~13,890 km',rangeKm:13890,lease:680000,eff:3,category:'widebody',role:'High-capacity long-haul aircraft',interior:'Large twin-aisle cabin with very high passenger and cargo capacity.',best:['Very high-demand long-haul routes','Large hub-to-hub markets'],adv:['Very high revenue capacity','Strong cargo capability','Useful on dense long-haul routes'],con:['High fuel and airport costs','Very high overcapacity risk on weak routes']}
 ] as const;
 
-export type Market={destination:string;name:string;domestic:boolean;distance:number;demand:'Medium'|'High'|'Very High';refFare:number;business:number;competition:number;seasonality:number;lf:[number,number]};
+export type Market=export type Market={destination:string;name:string;domestic:boolean;distance:number;demand:'Medium'|'High'|'Very High';refFare:number;business:number;competition:number;seasonality:number;lf:[number,number]};
 export const MARKETS:Record<BaseCode,Market[]>={
  IST:[
   {destination:'ADB',name:'Izmir',domestic:true,distance:330,demand:'Very High',refFare:65,business:35,competition:5,seasonality:2,lf:[78,90]},
@@ -31,7 +34,12 @@ export const MARKETS:Record<BaseCode,Market[]>={
   {destination:'AMS',name:'Amsterdam',domestic:false,distance:2200,demand:'High',refFare:160,business:40,competition:4,seasonality:2,lf:[74,87]},
   {destination:'BER',name:'Berlin',domestic:false,distance:1740,demand:'High',refFare:145,business:25,competition:4,seasonality:3,lf:[73,88]},
   {destination:'FCO',name:'Rome Fiumicino',domestic:false,distance:1380,demand:'High',refFare:135,business:25,competition:4,seasonality:3,lf:[74,89]},
-  {destination:'DXB',name:'Dubai',domestic:false,distance:3000,demand:'Very High',refFare:180,business:40,competition:5,seasonality:2,lf:[77,90]}
+  {destination:'DXB',name:'Dubai',domestic:false,distance:3000,demand:'Very High',refFare:180,business:40,competition:5,seasonality:2,lf:[77,90]},
+  {destination:'JFK',name:'New York John F. Kennedy',domestic:false,distance:8060,demand:'Very High',refFare:480,business:50,competition:5,seasonality:2,lf:[72,86]},
+  {destination:'NRT',name:'Tokyo Narita',domestic:false,distance:8950,demand:'High',refFare:520,business:45,competition:4,seasonality:2,lf:[70,84]},
+  {destination:'BKK',name:'Bangkok Suvarnabhumi',domestic:false,distance:7490,demand:'High',refFare:420,business:25,competition:4,seasonality:3,lf:[73,87]},
+  {destination:'VKO',name:'Moscow Vnukovo',domestic:false,distance:1750,demand:'High',refFare:145,business:20,competition:4,seasonality:3,lf:[75,89]},
+  {destination:'AUH',name:'Abu Dhabi',domestic:false,distance:3000,demand:'High',refFare:170,business:35,competition:4,seasonality:2,lf:[75,89]}
  ],
  SAW:[
   {destination:'AYT',name:'Antalya',domestic:true,distance:460,demand:'Very High',refFare:55,business:15,competition:5,seasonality:4,lf:[82,94]},
@@ -45,7 +53,11 @@ export const MARKETS:Record<BaseCode,Market[]>={
   {destination:'AMS',name:'Amsterdam',domestic:false,distance:2250,demand:'High',refFare:130,business:25,competition:4,seasonality:2,lf:[77,90]},
   {destination:'VIE',name:'Vienna',domestic:false,distance:1300,demand:'High',refFare:105,business:25,competition:4,seasonality:2,lf:[78,90]},
   {destination:'ATH',name:'Athens',domestic:false,distance:560,demand:'Medium',refFare:85,business:15,competition:3,seasonality:3,lf:[72,87]},
-  {destination:'TBS',name:'Tbilisi',domestic:false,distance:1330,demand:'High',refFare:110,business:20,competition:4,seasonality:2,lf:[76,89]}
+  {destination:'TBS',name:'Tbilisi',domestic:false,distance:1330,demand:'High',refFare:110,business:20,competition:4,seasonality:2,lf:[76,89]},
+  {destination:'VKO',name:'Moscow Vnukovo',domestic:false,distance:1780,demand:'High',refFare:120,business:10,competition:4,seasonality:4,lf:[77,91]},
+  {destination:'AUH',name:'Abu Dhabi',domestic:false,distance:3020,demand:'High',refFare:150,business:20,competition:4,seasonality:2,lf:[75,88]},
+  {destination:'BKK',name:'Bangkok Suvarnabhumi',domestic:false,distance:7520,demand:'Medium',refFare:385,business:15,competition:3,seasonality:3,lf:[66,80]},
+  {destination:'JFK',name:'New York John F. Kennedy',domestic:false,distance:8090,demand:'Medium',refFare:440,business:25,competition:4,seasonality:2,lf:[64,78]}
  ],
  ESB:[
   {destination:'AYT',name:'Antalya',domestic:true,distance:410,demand:'High',refFare:65,business:20,competition:4,seasonality:4,lf:[72,87]},
@@ -59,7 +71,10 @@ export const MARKETS:Record<BaseCode,Market[]>={
   {destination:'AMS',name:'Amsterdam',domestic:false,distance:2450,demand:'Medium',refFare:145,business:35,competition:2,seasonality:1,lf:[70,84]},
   {destination:'BRU',name:'Brussels',domestic:false,distance:2500,demand:'Medium',refFare:150,business:40,competition:2,seasonality:1,lf:[70,84]},
   {destination:'BAK',name:'Baku',domestic:false,distance:1450,demand:'Medium',refFare:125,business:35,competition:3,seasonality:1,lf:[72,86]},
-  {destination:'VIE',name:'Vienna',domestic:false,distance:1600,demand:'Medium',refFare:125,business:35,competition:2,seasonality:1,lf:[72,85]}
+  {destination:'VIE',name:'Vienna',domestic:false,distance:1600,demand:'Medium',refFare:125,business:35,competition:2,seasonality:1,lf:[72,85]},
+  {destination:'VKO',name:'Moscow Vnukovo',domestic:false,distance:1850,demand:'Medium',refFare:135,business:20,competition:3,seasonality:3,lf:[70,84]},
+  {destination:'AUH',name:'Abu Dhabi',domestic:false,distance:2600,demand:'Medium',refFare:155,business:35,competition:3,seasonality:1,lf:[70,84]},
+  {destination:'JFK',name:'New York John F. Kennedy',domestic:false,distance:8400,demand:'Medium',refFare:470,business:35,competition:2,seasonality:2,lf:[62,76]}
  ],
  ADB:[
   {destination:'IST',name:'Istanbul',domestic:true,distance:330,demand:'Very High',refFare:65,business:35,competition:5,seasonality:2,lf:[79,91]},
@@ -73,7 +88,10 @@ export const MARKETS:Record<BaseCode,Market[]>={
   {destination:'AMS',name:'Amsterdam',domestic:false,distance:2300,demand:'High',refFare:140,business:25,competition:3,seasonality:3,lf:[74,88]},
   {destination:'VIE',name:'Vienna',domestic:false,distance:1400,demand:'Medium',refFare:110,business:25,competition:3,seasonality:2,lf:[72,86]},
   {destination:'ATH',name:'Athens',domestic:false,distance:300,demand:'Medium',refFare:85,business:15,competition:2,seasonality:3,lf:[72,87]},
-  {destination:'BEG',name:'Belgrade',domestic:false,distance:1250,demand:'Medium',refFare:105,business:15,competition:2,seasonality:2,lf:[71,85]}
+  {destination:'BEG',name:'Belgrade',domestic:false,distance:1250,demand:'Medium',refFare:105,business:15,competition:2,seasonality:2,lf:[71,85]},
+  {destination:'VKO',name:'Moscow Vnukovo',domestic:false,distance:2050,demand:'High',refFare:125,business:10,competition:3,seasonality:4,lf:[75,90]},
+  {destination:'AUH',name:'Abu Dhabi',domestic:false,distance:2950,demand:'Medium',refFare:155,business:20,competition:3,seasonality:2,lf:[70,84]},
+  {destination:'JFK',name:'New York John F. Kennedy',domestic:false,distance:8200,demand:'Medium',refFare:455,business:25,competition:3,seasonality:3,lf:[63,78]}
  ],
  AYT:[
   {destination:'IST',name:'Istanbul',domestic:true,distance:480,demand:'Very High',refFare:70,business:20,competition:5,seasonality:3,lf:[77,91]},
@@ -87,6 +105,9 @@ export const MARKETS:Record<BaseCode,Market[]>={
   {destination:'LGW',name:'London Gatwick',domestic:false,distance:2900,demand:'Very High',refFare:150,business:10,competition:4,seasonality:5,lf:[79,94]},
   {destination:'AMS',name:'Amsterdam',domestic:false,distance:2650,demand:'High',refFare:135,business:10,competition:4,seasonality:5,lf:[77,92]},
   {destination:'WAW',name:'Warsaw',domestic:false,distance:1850,demand:'High',refFare:120,business:5,competition:3,seasonality:5,lf:[78,94]},
-  {destination:'CPH',name:'Copenhagen',domestic:false,distance:2500,demand:'High',refFare:135,business:5,competition:3,seasonality:5,lf:[76,92]}
+  {destination:'CPH',name:'Copenhagen',domestic:false,distance:2500,demand:'High',refFare:135,business:5,competition:3,seasonality:5,lf:[76,92]},
+  {destination:'VKO',name:'Moscow Vnukovo',domestic:false,distance:2150,demand:'Very High',refFare:120,business:5,competition:5,seasonality:5,lf:[82,95]},
+  {destination:'AUH',name:'Abu Dhabi',domestic:false,distance:2650,demand:'Medium',refFare:145,business:10,competition:3,seasonality:3,lf:[71,86]},
+  {destination:'JFK',name:'New York John F. Kennedy',domestic:false,distance:8500,demand:'Medium',refFare:430,business:15,competition:3,seasonality:4,lf:[64,80]}
  ]
 };

@@ -1,6 +1,6 @@
 import {AIRCRAFT,MARKETS} from './data';
-import {blockHours,tailDailyHours} from './capacity';
-import {EVENTS} from './events';
+import {blockHours,tailDailyHours,routeRangeFeasible} from './capacity';
+import {eventForState} from './events';
 import type {GameState,QuarterResult,RouteDecision,RouteResult} from './types';
 
 const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
@@ -17,24 +17,27 @@ const season=(q:number,s:number)=>{
 const baseCost=(base:string)=>({IST:1.28,SAW:.95,ESB:.84,ADB:.96,AYT:1.06} as Record<string,number>)[base]??1;
 const destinationCost=(dest:string)=>({
  LHR:1.45,CDG:1.28,AMS:1.22,FRA:1.18,DUS:1.12,LGW:1.20,DXB:1.18,
- IST:1.28,SAW:.95,AYT:1.06,ADB:.96,ESB:.84
+ IST:1.28,SAW:.95,AYT:1.06,ADB:.96,ESB:.84,JFK:1.35,NRT:1.30,BKK:1.05,VKO:.95,AUH:1.10
 } as Record<string,number>)[dest]??1;
 const lccBaseFit=(base:string)=>({IST:.91,SAW:1.08,ESB:.99,ADB:1.01,AYT:1.07} as Record<string,number>)[base]??1;
 const fscConnectPotential=(base:string)=>({IST:1.08,SAW:.96,ESB:1.03,ADB:1.00,AYT:.94} as Record<string,number>)[base]??1;
 
 const aircraftEconomics:Record<string,{fuel:number;crew:number;airport:number;maint:number}>={
- E190E2:{fuel:1.78,crew:.92,airport:.78,maint:.90},
  A220300:{fuel:1.98,crew:.96,airport:.88,maint:.94},
  A320N:{fuel:2.28,crew:1.00,airport:1.00,maint:1.00},
+ B738:{fuel:2.65,crew:1.00,airport:.99,maint:1.04},
  B38M:{fuel:2.32,crew:1.00,airport:1.01,maint:1.02},
  A321N:{fuel:2.62,crew:1.06,airport:1.13,maint:1.08},
- A321LR:{fuel:2.70,crew:1.08,airport:1.12,maint:1.12}
+ A333:{fuel:5.65,crew:1.65,airport:1.70,maint:1.45},
+ B789:{fuel:4.95,crew:1.58,airport:1.62,maint:1.38},
+ A359:{fuel:5.05,crew:1.60,airport:1.68,maint:1.36},
+ B77W:{fuel:6.65,crew:1.75,airport:1.90,maint:1.58}
 };
 
 function aircraftSeats(state:GameState,r:RouteDecision){
  const tail=state.tails.find(t=>t.reg===r.tail); const a=AIRCRAFT.find(x=>x.id===tail?.type)!;
  if(state.businessModel==='LCC')return {c:0,y:Number(a.lcc.split(' ')[0]),total:Number(a.lcc.split(' ')[0])};
- const preset:Record<string,[number,number]>={E190E2:[8,96],A220300:[12,120],A320N:[12,150],B38M:[12,153],A321N:[16,180],A321LR:[16,168]};
+ const preset:Record<string,[number,number]>={A220300:[12,120],A320N:[12,150],B738:[12,153],B38M:[12,153],A321N:[16,180],A333:[30,270],B789:[30,270],A359:[32,300],B77W:[40,340]};
  let [c,y]=preset[a.id];
  if(r.cabinMode==='economy'){c=Math.max(4,c-4);y+=8}
  if(r.cabinMode==='premium'){c+=4;y-=8}
@@ -60,7 +63,7 @@ function ancillaryProfile(r:RouteDecision){
  * A320-class operation. Frequency has demand stimulation, but elasticity < 1,
  * so capacity grows faster than demand and LF declines as frequency rises.
  */
-export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,event=EVENTS[state.quarter]){
+export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,event=eventForState(state)){
  const midpoint=(market.lf[0]+market.lf[1])/200;
  const referenceQuarterCapacity=186*7*13;
  const referenceDemand=referenceQuarterCapacity*midpoint;
@@ -78,10 +81,22 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
  if(state.quarter===3&&!r.domestic){if(state.base==='AYT')eventMix*=1.08;else if(state.base==='ADB')eventMix*=1.05;else eventMix*=1.02}
 
  const brandEffect=clamp(.94+(state.brandScore-50)/500,.88,1.08);
- let modelFit=state.businessModel==='LCC'?lccBaseFit(state.base!):fscConnectPotential(state.base!)*(1+connectivity(state)/1000);
+ let modelFit=state.businessModel==='LCC'?lccBaseFit(state.base!):fscConnectPotential(state.base!);
  const ancillary=state.businessModel==='LCC'?ancillaryProfile(r).demand:1;
+ let modelBenefit=1;
+ if(state.businessModel==='FSC'){
+   const active=Object.values(state.routes).filter(x=>x.status==='active');
+   const hasFeeders=active.some(x=>x.domestic)&&active.some(x=>!x.domestic);
+   const transferBonus=hasFeeders&&!r.domestic?Math.min(.08,Math.max(0,(connectivity(state)-35)/800)):0;
+   modelBenefit=1+transferBonus;
+ }else{
+   const leisureShare=(100-market.business)/100;
+   const competitiveFare=clamp((1.05-fareRatio)/.35,0,1);
+   const stimulation=Math.min(.06,.06*leisureShare*competitiveFare);
+   modelBenefit=1+stimulation;
+ }
 
- const demand=Math.max(0,referenceDemand*frequencyDemandEffect*fareDemandEffect*sf*eventMix*brandEffect*modelFit*ancillary);
+ const demand=Math.max(0,referenceDemand*frequencyDemandEffect*fareDemandEffect*sf*eventMix*brandEffect*modelFit*modelBenefit*ancillary);
  const seats=aircraftSeats(state,r);
  const capacity=seats.total*r.frequency*13;
  const expectedLf=capacity?clamp(100*demand/capacity,5,100):0;
@@ -92,7 +107,8 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
    publishedHigh:market.lf[1],
    fareDemandEffect,
    frequencyDemandEffect,
-   ancillaryDemandEffect:ancillary
+   ancillaryDemandEffect:ancillary,
+   modelBenefitPct:(modelBenefit-1)*100
  };
 }
 
@@ -114,13 +130,14 @@ function fleetComplexity(state:GameState){const fam=new Set(state.tails.filter(t
 
 export function calculateQuarter(input:GameState):QuarterResult{
  const state=structuredClone(input); if(!state.base||!state.businessModel)throw new Error('Game setup is incomplete');
- const event=EVENTS[state.quarter]; const active=Object.values(state.routes).filter(r=>r.status==='active');
+ const event=eventForState(state); const active=Object.values(state.routes).filter(r=>r.status==='active');
  const conn=connectivity(state); const routeResults:RouteResult[]=[];
  let revenue=0,direct=0,ask=0,pax=0,capacity=0;
  const costTotals={fuel:0,crew:0,airport:0,atc:0,maintenance:0,service:0};
 
  for(const r of active){
   const m=MARKETS[state.base].find(x=>x.destination===r.destination); if(!m)continue;
+  if(!routeRangeFeasible(state,r.tail,r.destination))throw new Error(`${r.tail} does not have enough range for ${state.base}–${r.destination}.`);
   const seats=aircraftSeats(state,r); const flights=r.frequency*13; const cap=seats.total*flights;
   const estimate=estimateRouteDemand(state,r,m,event); const demand=estimate.demand;
   let cPax=0,yPax=0,cLf=undefined as number|undefined,yLf=undefined as number|undefined; let rev=0;
@@ -185,6 +202,17 @@ export function calculateQuarter(input:GameState):QuarterResult{
  const operations=clamp(otp*.65+(100-cancel*6)*.20+(avgUtil>=9.5&&avgUtil<=12.5?95:75)*.15,0,100);
  const resilience=clamp(75+(state.operations.scheduleBuffer==='High'?8:state.operations.scheduleBuffer==='Lean'?-8:0)+(state.operations.crewReserve==='High'?7:state.operations.crewReserve==='Lean'?-7:0)+(state.operations.maintenance==='Reliability-focused'?4:state.operations.maintenance==='Cost-focused'?-3:0)-event.cancel*2,20,100);
  const score=.30*financial+.25*strategic+.15*commercial+.15*operations+.10*customer+.05*resilience;
+ const good:string[]=[]; const bad:string[]=[];
+ const best=[...routeResults].sort((a,b)=>b.operatingResult-a.operatingResult)[0];
+ const worst=[...routeResults].sort((a,b)=>a.operatingResult-b.operatingResult)[0];
+ if(best&&best.operatingResult>0)good.push(`${state.base}–${best.destination}: your fare, capacity and aircraft choice produced a positive operating result of €${Math.round(best.operatingResult).toLocaleString('en-US')}.`);
+ if(rask>cask)good.push(`Airline Revenue per Available Seat Kilometer (RASK) was above Cost per Available Seat Kilometer (CASK). Your total seat capacity earned more revenue than it cost.`);
+ if(otp>=88)good.push(`On-time performance was strong at ${otp.toFixed(1)}%. Your operating policy supported reliability.`);
+ if(worst&&worst.operatingResult<0)bad.push(`${state.base}–${worst.destination}: this route lost €${Math.abs(Math.round(worst.operatingResult)).toLocaleString('en-US')}. Review fare, frequency, aircraft size and fixed cost.`);
+ const lowLf=routeResults.find(x=>x.loadFactor<55);
+ if(lowLf)bad.push(`${state.base}–${lowLf.destination}: Load Factor was only ${lowLf.loadFactor.toFixed(1)}%. Capacity was high compared with demand.`);
+ const highBelf=routeResults.find(x=>x.belf>100);
+ if(highBelf)bad.push(`${state.base}–${highBelf.destination}: Break-even Load Factor (BELF) was above 100%. At the current fare and cost level, even a full aircraft would not cover total route cost.`);
 
- return {quarter:state.quarter,eventName:event.name,revenue,operatingCost,operatingProfit,cash,costBreakdown:{...costTotals,aircraftLease:lease,fleetComplexity:complexity},passengers:pax,ask,loadFactor:lf,cask,rask,otp,cancellationRate:cancel,customerScore:customer,brandScore:brand,strategicFit:strategic,financialScore:financial,commercialScore:commercial,operationsScore:operations,resilienceScore:resilience,finalQuarterScore:score,emergencyFinancingUsed:emergency,routeResults,routeDecisions:structuredClone(state.routes)};
+ return {quarter:state.quarter,eventName:event.name,revenue,operatingCost,operatingProfit,cash,costBreakdown:{...costTotals,aircraftLease:lease,fleetComplexity:complexity},passengers:pax,ask,loadFactor:lf,cask,rask,otp,cancellationRate:cancel,customerScore:customer,brandScore:brand,strategicFit:strategic,financialScore:financial,commercialScore:commercial,operationsScore:operations,resilienceScore:resilience,finalQuarterScore:score,emergencyFinancingUsed:emergency,routeResults,routeDecisions:structuredClone(state.routes),decisionFeedback:{good:good.slice(0,3),bad:bad.slice(0,3)}};
 }

@@ -1,11 +1,35 @@
-export type QuarterEvent={name:string;brief:string;fuel:number;business:number;leisure:number;priceSensitivity:number;otp:number;cancel:number};
-export const EVENTS:Record<number,QuarterEvent>={
- 1:{name:'Normal Market',brief:'Your airline begins operations in a stable market. Winter seasonality remains important in tourism-heavy markets.',fuel:1,business:1,leisure:1,priceSensitivity:0,otp:0,cancel:0},
- 2:{name:'Fuel Price Shock',brief:'Jet fuel prices rise sharply. Cost control and pricing decisions become more important.',fuel:1.27,business:1,leisure:1,priceSensitivity:0,otp:0,cancel:0},
- 3:{name:'Tourism Boom',brief:'Inbound summer tourism demand is stronger than expected, especially for coastal international markets.',fuel:1.05,business:1.02,leisure:1.12,priceSensitivity:0,otp:0,cancel:0},
- 4:{name:'European ATC Strike',brief:'European ATC disruption raises delay and cancellation exposure on international European routes.',fuel:1.03,business:1,leisure:1,priceSensitivity:0,otp:-8,cancel:2.5},
- 5:{name:'Economic Slowdown',brief:'Business demand weakens and leisure passengers become more price-sensitive.',fuel:.96,business:.85,leisure:.92,priceSensitivity:1,otp:0,cancel:0},
- 6:{name:'Competitor Capacity Reduction',brief:'A competitor reduces capacity on one of your active international markets, creating a selective growth opportunity.',fuel:.98,business:1.03,leisure:1.04,priceSensitivity:0,otp:0,cancel:0},
- 7:{name:'Technical Aircraft Unavailability',brief:'One heavily used aircraft is temporarily unavailable. Your schedule resilience is tested.',fuel:1,business:1,leisure:1,priceSensitivity:0,otp:-4,cancel:2},
- 8:{name:'Competitive Fare Pressure',brief:'Competitors apply aggressive pricing pressure on important routes.',fuel:1,business:.98,leisure:1.02,priceSensitivity:1,otp:0,cancel:0}
+import type {GameState} from './types';
+
+export type QuarterEvent={id:string;name:string;brief:string;fuel:number;business:number;leisure:number;priceSensitivity:number;otp:number;cancel:number};
+
+export const EVENT_LIBRARY:Record<string,QuarterEvent>={
+ normal:{id:'normal',name:'Normal Market',brief:'The market is stable. Seasonality is the main demand change.',fuel:1,business:1,leisure:1,priceSensitivity:0,otp:0,cancel:0},
+ fuel:{id:'fuel',name:'Fuel Price Shock',brief:'Jet fuel prices rise sharply. Fuel cost becomes more important.',fuel:1.27,business:1,leisure:1,priceSensitivity:0,otp:0,cancel:0},
+ tourism:{id:'tourism',name:'Tourism Boom',brief:'Tourism demand is stronger than expected, especially on leisure routes.',fuel:1.05,business:1.02,leisure:1.12,priceSensitivity:0,otp:0,cancel:0},
+ atc:{id:'atc',name:'European ATC Strike',brief:'Air Traffic Control (ATC) disruption increases delays and cancellations on European routes.',fuel:1.03,business:1,leisure:1,priceSensitivity:0,otp:-8,cancel:2.5},
+ slowdown:{id:'slowdown',name:'Economic Slowdown',brief:'Business demand is weaker. Leisure passengers also become more price-sensitive.',fuel:.96,business:.85,leisure:.92,priceSensitivity:1,otp:0,cancel:0},
+ competitor:{id:'competitor',name:'Competitor Capacity Reduction',brief:'A competitor reduces capacity. Some international markets may offer more room to grow.',fuel:.98,business:1.03,leisure:1.04,priceSensitivity:0,otp:0,cancel:0},
+ technical:{id:'technical',name:'Technical Aircraft Unavailability',brief:'One heavily used aircraft is temporarily unavailable. Your schedule resilience is tested.',fuel:1,business:1,leisure:1,priceSensitivity:0,otp:-4,cancel:2},
+ pricewar:{id:'pricewar',name:'Competitive Fare Pressure',brief:'Competitors reduce fares on important routes. Price-sensitive demand becomes harder to protect.',fuel:1,business:.98,leisure:1.02,priceSensitivity:1,otp:0,cancel:0}
 };
+
+export const ASSESSMENT_EVENT_ORDER=['normal','fuel','tourism','atc','slowdown','competitor','technical','pricewar'];
+
+export function createPracticeEventOrder(){
+ const pool=['fuel','tourism','atc','slowdown','competitor','technical','pricewar'];
+ for(let i=pool.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [pool[i],pool[j]]=[pool[j],pool[i]];
+ }
+ return ['normal',...pool];
+}
+
+export function eventForState(state:GameState){
+ const key=state.eventOrder?.[Math.max(0,state.quarter-1)] ?? ASSESSMENT_EVENT_ORDER[Math.max(0,state.quarter-1)] ?? 'normal';
+ return EVENT_LIBRARY[key] ?? EVENT_LIBRARY.normal;
+}
+
+// Backward-compatible fixed Assessment map.
+export const EVENTS:Record<number,QuarterEvent>=Object.fromEntries(
+ ASSESSMENT_EVENT_ORDER.map((id,i)=>[i+1,EVENT_LIBRARY[id]])
+) as Record<number,QuarterEvent>;
