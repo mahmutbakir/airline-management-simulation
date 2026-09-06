@@ -172,3 +172,18 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
 .costGrid>div{border:1px solid #e2e6eb;background:#fafbfd;border-radius:10px;padding:10px}
 .routeCosts{margin-top:10px}
 @media(max-width:800px){.gamePageNav{grid-template-columns:1fr 1fr;position:static}.demandPreview,.costGrid{grid-template-columns:1fr 1fr}}
+
+/* v9.5 section and Practice history navigation */
+.sectionPager{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.quarterHistoryNav{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;background:#f7f9fc;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.quarterHistoryNav>div{text-align:center}.quarterHistoryNav small{display:block;color:var(--muted)}.quarterHistoryNav b{font-size:1.1rem}
+.quarterHistoryNav button:last-child{justify-self:end}
+.practiceResetCard{display:flex;justify-content:space-between;align-items:center;gap:18px;border-color:#efc5c5;background:#fffafa}
+.dangerButton{border:1px solid #d28c8c;background:#fff;color:#9d3434;border-radius:11px;padding:11px 14px;font-weight:800;cursor:pointer}
+.dangerButton:hover{background:#fff0f0}
+@media(max-width:800px){
+ .sectionPager,.practiceResetCard{flex-direction:column;align-items:stretch}
+ .sectionPager>div,.sectionPager button{width:100%}
+ .quarterHistoryNav{grid-template-columns:1fr}
+ .quarterHistoryNav button,.quarterHistoryNav button:last-child{width:100%;justify-self:stretch}
+}
