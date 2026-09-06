@@ -1,6 +1,7 @@
 import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
 import { initialGameState } from "@/lib/simulation/types";
+import { createPracticeEventOrder } from "@/lib/simulation/events";
 
 export async function POST(req:Request){
   const s=await createClient();
@@ -46,8 +47,8 @@ export async function POST(req:Request){
     mode,
     current_quarter:1,
     status:"setup",
-    state:initialGameState,
-    simulation_version:"9.3"
+    state:{...initialGameState,eventOrder:mode==="practice"?createPracticeEventOrder():undefined},
+    simulation_version:"10.0" 
   }).select().single();
 
   return NextResponse.json(error?{error:error.message}:{game:data},{status:error?400:200});
