@@ -97,6 +97,8 @@ export type QuarterResult = {
   routeResults:RouteResult[];
   routeDecisions?:Record<string,RouteDecision>;
   modelBenefitPct?:number;
+  serviceDemandEffectPct?:number;
+  premiumFareEffectPct?:number;
   decisionFeedback?:{
     good:string[];
     bad:string[];

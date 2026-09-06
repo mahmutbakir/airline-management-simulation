@@ -84,7 +84,10 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
  let modelFit=state.businessModel==='LCC'?lccBaseFit(state.base!):fscConnectPotential(state.base!);
  const ancillary=state.businessModel==='LCC'?ancillaryProfile(r).demand:1;
  let modelBenefit=1;
+ let serviceDemandEffect=1;
  if(state.businessModel==='FSC'){
+   serviceDemandEffect=r.serviceLevel==='Premium'?1.035:r.serviceLevel==='Basic'?0.975:1;
+
    const active=Object.values(state.routes).filter(x=>x.status==='active');
    const hasFeeders=active.some(x=>x.domestic)&&active.some(x=>!x.domestic);
    const transferBonus=hasFeeders&&!r.domestic?Math.min(.08,Math.max(0,(connectivity(state)-35)/800)):0;
@@ -96,7 +99,7 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
    modelBenefit=1+stimulation;
  }
 
- const demand=Math.max(0,referenceDemand*frequencyDemandEffect*fareDemandEffect*sf*eventMix*brandEffect*modelFit*modelBenefit*ancillary);
+ const demand=Math.max(0,referenceDemand*frequencyDemandEffect*fareDemandEffect*sf*eventMix*brandEffect*modelFit*modelBenefit*serviceDemandEffect*ancillary);
  const seats=aircraftSeats(state,r);
  const capacity=seats.total*r.frequency*13;
  const expectedLf=capacity?clamp(100*demand/capacity,5,100):0;
@@ -108,7 +111,8 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
    fareDemandEffect,
    frequencyDemandEffect,
    ancillaryDemandEffect:ancillary,
-   modelBenefitPct:(modelBenefit-1)*100
+   modelBenefitPct:(modelBenefit-1)*100,
+   serviceDemandEffectPct:(serviceDemandEffect-1)*100
  };
 }
 
@@ -145,11 +149,14 @@ export function calculateQuarter(input:GameState):QuarterResult{
   if(state.businessModel==='FSC'){
     const premiumMarket=clamp(.10+m.business/180,.10,.38);
     const cFare=r.businessFare||m.refFare*3;
-    const cFareEffect=clamp(Math.pow(cFare/(m.refFare*3),-1.0),.60,1.40);
-    const businessDemand=demand*premiumMarket*cFareEffect;
+    const cFareEffect=clamp(Math.pow(cFare/(m.refFare*3),-1.05),.55,1.50);
+    const servicePremiumEffect=r.serviceLevel==='Premium'?1.08:r.serviceLevel==='Basic'?0.93:1;
+    const businessDemand=demand*premiumMarket*cFareEffect*servicePremiumEffect;
     cPax=Math.min(seats.c*flights,businessDemand);
-    const remaining=Math.max(0,demand-cPax);
-    yPax=Math.min(seats.y*flights,remaining);
+    const economyBase=Math.max(0,demand*(1-premiumMarket));
+    const yFareRatio=clamp(r.economyFare/m.refFare,.50,1.80);
+    const yFareEffect=clamp(Math.pow(yFareRatio,-(.9+m.competition*.06)),.62,1.45);
+    yPax=Math.min(seats.y*flights,economyBase*yFareEffect);
     cLf=seats.c?100*cPax/(seats.c*flights):0;
     yLf=seats.y?100*yPax/(seats.y*flights):0;
     rev=cPax*cFare+yPax*r.economyFare;
