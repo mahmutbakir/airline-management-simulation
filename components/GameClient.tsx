@@ -129,6 +129,85 @@ function SectionPager({page,setPage}:{page:GamePageKey;setPage:(p:GamePageKey)=>
  </div>
 }
 
+
+function SeatMap({state,route}:{state:GameState;route:RouteDecision}){
+ const tail=state.tails.find(t=>t.reg===route.tail);
+ if(!tail)return null;
+ const a=AIRCRAFT.find(x=>x.id===tail.type);
+ if(!a)return null;
+
+ let c=0,y=0;
+ if(state.businessModel==='LCC'){
+   y=Number(a.lcc.split(' ')[0]);
+ }else{
+   const cs=CabinSeats(tail.type,route.cabinMode||'balanced',route.customC);
+   c=cs.c; y=cs.y;
+ }
+
+ const rows:{c:number;y:number}[]=[];
+ if(state.businessModel==='LCC'){
+   // Simplified 3-3 narrowbody visual
+   let remaining=y;
+   while(remaining>0){
+     const seats=Math.min(6,remaining);
+     rows.push({c:0,y:seats});
+     remaining-=seats;
+   }
+ }else{
+   // Business first, then Economy; simplified 2-2 C and 3-3 Y visual.
+   let cRem=c, yRem=y;
+   while(cRem>0){
+     const seats=Math.min(4,cRem);
+     rows.push({c:seats,y:0});
+     cRem-=seats;
+   }
+   while(yRem>0){
+     const seats=Math.min(6,yRem);
+     rows.push({c:0,y:seats});
+     yRem-=seats;
+   }
+ }
+
+ return <div className="seatMapCard">
+   <div className="seatMapHead">
+    <div>
+      <span className="eyebrow">CABIN VISUALISATION</span>
+      <h4>{tail.reg} · {a.name}</h4>
+      <p className="muted">{state.businessModel==='LCC'?`${y} Economy seats`:`${c}C + ${y}Y seats`}</p>
+    </div>
+    <div className="seatLegend">
+      {state.businessModel==='FSC'&&<span><i className="seatLegendDot business"></i>Business (C)</span>}
+      <span><i className="seatLegendDot economy"></i>Economy (Y)</span>
+    </div>
+   </div>
+
+   <div className="aircraftBody">
+     <div className="cockpit">✈</div>
+     <div className="seatRows">
+       {rows.map((row,i)=><div className={'seatRow '+(row.c>0?'businessRow':'economyRow')} key={i}>
+         <span className="rowNo">{i+1}</span>
+         <div className="seatSide left">
+           {Array.from({length:row.c>0?Math.ceil(row.c/2):Math.ceil(row.y/2)}).map((_,j)=>
+             <span key={j} className={'seat '+(row.c>0?'businessSeat':'economySeat')} title={row.c>0?'Business Class seat (C)':'Economy Class seat (Y)'}></span>
+           )}
+         </div>
+         <span className="aisle"></span>
+         <div className="seatSide right">
+           {Array.from({length:row.c>0?Math.floor(row.c/2):Math.floor(row.y/2)}).map((_,j)=>
+             <span key={j} className={'seat '+(row.c>0?'businessSeat':'economySeat')} title={row.c>0?'Business Class seat (C)':'Economy Class seat (Y)'}></span>
+           )}
+         </div>
+       </div>)}
+     </div>
+     <div className="tailCone"></div>
+   </div>
+
+   <div className="seatMapNote">
+    <b>Teaching visual:</b> This is a simplified seat map showing the capacity and C/Y mix used by the simulation, not an exact manufacturer cabin drawing.
+   </div>
+ </div>
+}
+
 export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;forceNewPractice?:boolean}){
  const [gameId,setGameId]=useState<string|null>(null);
  const [state,setState]=useState<GameState>(initialGameState);
@@ -364,6 +443,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
          {activeTails.map(t=><option key={t.reg} value={t.reg}>{t.reg} · {AIRCRAFT.find(a=>a.id===t.type)?.name} · {Math.max(0,HARD_HOURS_DAY-tailDailyHours(state,t.reg,m.destination)).toFixed(1)} h/day free before this route</option>)}
         </select>
        </label>
+       <div className="seatMapWrap"><SeatMap state={state} route={r}/></div>
        <FrequencyControl state={state} route={r} destination={m.destination} disabled={r.status==='suspended'} onChange={v=>setRoute(m.destination,{frequency:v})}/>
        <FareControl label="Economy Fare (Y)" value={r.economyFare} min={priceMin} max={priceMax} disabled={r.status==='suspended'} onChange={v=>setRoute(m.destination,{economyFare:v})}/>
        {state.businessModel==='FSC'?<>
