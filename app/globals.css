@@ -156,3 +156,19 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
 @media(max-width:700px){.dashboardHeader{flex-direction:column;align-items:stretch}.signOutBtn{width:100%}}
 
 .practiceActions{display:flex;flex-direction:column;gap:8px}
+
+/* v9.4 multi-page workflow and live economics */
+.gamePageNav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;position:sticky;top:0;z-index:20;background:rgba(244,246,249,.96);padding:10px 0}
+.gamePageNav button{border:1px solid var(--line);background:white;border-radius:11px;padding:11px 8px;font-weight:750;cursor:pointer}
+.gamePageNav button.active{background:var(--accent);color:white;border-color:var(--accent)}
+.pagePanel{display:contents}
+.demandPreview{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;background:#eef6ff;border:1px solid #cbdced;border-radius:12px;padding:12px;margin-top:12px}
+.demandPreview small,.costGrid small{display:block;color:var(--muted);margin-bottom:3px}
+.demandPreview strong{color:var(--accent)}
+.ancillaryBlock{display:flex;flex-direction:column;gap:7px}
+.ancillaryHelp{font-size:.9rem;margin-top:0}
+.costBreakdown{border-top:1px solid var(--line);padding-top:15px}
+.costGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.costGrid>div{border:1px solid #e2e6eb;background:#fafbfd;border-radius:10px;padding:10px}
+.routeCosts{margin-top:10px}
+@media(max-width:800px){.gamePageNav{grid-template-columns:1fr 1fr;position:static}.demandPreview,.costGrid{grid-template-columns:1fr 1fr}}
