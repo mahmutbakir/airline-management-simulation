@@ -244,3 +244,16 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
 .badFeedback{background:#fff6ee;border:1px solid #efd3b8}
 .goodFeedback h3{color:#24734b}.badFeedback h3{color:#9a5a1d}
 @media(max-width:800px){.demandPreview{grid-template-columns:1fr 1fr}.feedbackGrid{grid-template-columns:1fr}.horizontalAircraft{border-radius:18px}}
+
+/* v10.2 FSC commercial feedback + compact aircraft slider */
+.aircraftFacts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.aircraftSlider{border:1px solid #e0e5eb;border-radius:12px;background:#fafbfd;margin-top:12px}
+.aircraftSlideViewport{min-height:145px;padding:14px}
+.aircraftSlidePanel h4{margin-bottom:7px}
+.aircraftSlidePanel ul{margin:6px 0;padding-left:20px}
+.aircraftSlideControls{display:flex;align-items:center;justify-content:center;gap:12px;border-top:1px solid #e0e5eb;padding:8px}
+.serviceBlock{display:flex;flex-direction:column;gap:7px}
+.serviceHelp{font-size:.9rem;margin-top:0}
+.demandPreview{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:900px){.aircraftFacts{grid-template-columns:1fr 1fr}.demandPreview{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.aircraftFacts{grid-template-columns:1fr}}
