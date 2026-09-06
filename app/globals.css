@@ -257,3 +257,11 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
 .demandPreview{grid-template-columns:repeat(5,minmax(0,1fr))}
 @media(max-width:900px){.aircraftFacts{grid-template-columns:1fr 1fr}.demandPreview{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.aircraftFacts{grid-template-columns:1fr}}
+
+/* v10.3 route cost teaching */
+.caskLearning{display:grid;grid-template-columns:1fr 1fr;gap:10px;background:#f6f9fc;border:1px solid #dce4ed;border-radius:12px;padding:12px}
+.caskLearning>div{background:white;border:1px solid #e3e8ee;border-radius:9px;padding:10px}
+.caskLearning p{margin:5px 0 0;font-size:.88rem;color:var(--muted)}
+.caskLearning .caskRule{grid-column:1/-1;background:#eef6ff}
+.kpiHelpRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:700px){.caskLearning,.kpiHelpRow{grid-template-columns:1fr}.caskLearning .caskRule{grid-column:auto}}
