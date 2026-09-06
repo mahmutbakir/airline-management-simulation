@@ -220,3 +220,27 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
  .businessSeat{width:15px;height:15px}
  .seatRow{grid-template-columns:18px 1fr 14px 1fr}
 }
+
+/* v10.0 pedagogy, long-haul and horizontal seat-map */
+.modelBenefit{background:#eef8f3;border:1px solid #c9e3d5;border-radius:11px;padding:12px}
+.modelBenefit p{margin-bottom:0;color:#385449}
+.rangeNotice{margin:-4px 0 12px;padding:9px 11px;background:#fff8e8;border:1px solid #ead7a4;border-radius:9px;font-size:.88rem}
+.demandPreview{grid-template-columns:repeat(5,1fr)}
+.compactHorizontal .seatMapHead{margin-bottom:8px}
+.horizontalAircraft{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:10px 12px;background:white;border:2px solid #c9d2dd;border-radius:44px;min-height:102px}
+.nose{font-size:1.25rem;color:#69788a;flex:0 0 30px}
+.tailMark{width:18px;height:50px;border-right:3px solid #c9d2dd;border-radius:50%;flex:0 0 18px}
+.seatZone{display:flex;align-items:center;gap:6px;border-radius:10px;padding:6px 8px;flex:0 0 auto}
+.seatZone>b{font-size:.72rem;color:#657084}
+.businessZone{background:#fff8e8}
+.economyZone{background:#f1f7fd}
+.seatZoneGrid{display:grid;grid-auto-flow:column;grid-auto-columns:10px;gap:2px;align-items:center}
+.compactSeat{width:9px;height:9px;border-radius:3px;border:1px solid rgba(0,0,0,.12)}
+.businessDots .compactSeat{background:#d8b15a}
+.economyDots .compactSeat{background:#7fa9d6}
+.feedbackGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.goodFeedback,.badFeedback{border-radius:12px;padding:14px}
+.goodFeedback{background:#edf8f2;border:1px solid #c7e3d3}
+.badFeedback{background:#fff6ee;border:1px solid #efd3b8}
+.goodFeedback h3{color:#24734b}.badFeedback h3{color:#9a5a1d}
+@media(max-width:800px){.demandPreview{grid-template-columns:1fr 1fr}.feedbackGrid{grid-template-columns:1fr}.horizontalAircraft{border-radius:18px}}
