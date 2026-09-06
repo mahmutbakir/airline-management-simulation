@@ -47,6 +47,7 @@ export type RouteResult = {
   unservedDemand:number;
   rask:number;
   cask:number;
+  totalCask?:number;
   expectedLoadFactor?:number;
   marketDemand?:number;
   costBreakdown?:{
@@ -82,6 +83,7 @@ export type QuarterResult = {
   ask:number;
   loadFactor:number;
   cask:number;
+  totalCask?:number;
   rask:number;
   otp:number;
   cancellationRate:number;

@@ -65,11 +65,21 @@ function ancillaryProfile(r:RouteDecision){
  */
 export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,event=eventForState(state)){
  const midpoint=(market.lf[0]+market.lf[1])/200;
- const referenceQuarterCapacity=186*7*13;
- const referenceDemand=referenceQuarterCapacity*midpoint;
+ // Market LF bands describe a realistic market at a representative schedule.
+ // Short/medium-haul uses a 186-seat narrowbody at 7 weekly flights.
+ // Long-haul uses a 300-seat widebody at 6 weekly flights.
+ // This prevents a Very High long-haul market from being calibrated to A320-sized demand.
+ const longHaul=market.distance>7000;
+ const referenceSeats=longHaul?300:186;
+ const referenceFrequency=longHaul?6:7;
+ const demandClassFactor=market.demand==='Very High'?1.06:market.demand==='High'?1.02:.96;
+ const referenceQuarterCapacity=referenceSeats*referenceFrequency*13;
+ const referenceDemand=referenceQuarterCapacity*midpoint*demandClassFactor;
 
- const freqRatio=Math.max(.25,r.frequency/7);
- const frequencyDemandEffect=Math.pow(freqRatio,.80);
+ const freqRatio=Math.max(.25,r.frequency/referenceFrequency);
+ // More frequency stimulates total demand, but capacity grows faster than demand.
+ // Therefore excessive frequency can still reduce Load Factor.
+ const frequencyDemandEffect=Math.pow(freqRatio,.72);
 
  const fareRatio=clamp(r.economyFare/market.refFare,.50,1.80);
  const elasticity=0.85+market.competition*.07+event.priceSensitivity*.10;
@@ -185,6 +195,7 @@ export function calculateQuarter(input:GameState):QuarterResult{
    const allocatedLease=lease*share, allocatedComplexity=complexity*share;
    r.allocatedFixedCost=allocatedLease+allocatedComplexity;
    r.operatingResult=r.contribution-r.allocatedFixedCost;
+   r.totalCask=routeAsk>0?(r.directCost+r.allocatedFixedCost)/routeAsk:0;
    if(r.costBreakdown){r.costBreakdown.allocatedLease=allocatedLease;r.costBreakdown.allocatedFleetComplexity=allocatedComplexity}
    // BELF = total route cost / revenue at 100% LF, expressed as required LF.
    const revenueAt100=r.loadFactor>0?r.revenue/(r.loadFactor/100):0;
