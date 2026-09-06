@@ -223,14 +223,29 @@ export function calculateQuarter(input:GameState):QuarterResult{
  const good:string[]=[]; const bad:string[]=[];
  const best=[...routeResults].sort((a,b)=>b.operatingResult-a.operatingResult)[0];
  const worst=[...routeResults].sort((a,b)=>a.operatingResult-b.operatingResult)[0];
- if(best&&best.operatingResult>0)good.push(`${state.base}–${best.destination}: your fare, capacity and aircraft choice produced a positive operating result of €${Math.round(best.operatingResult).toLocaleString('en-US')}.`);
- if(rask>cask)good.push(`Airline Revenue per Available Seat Kilometer (RASK) was above Cost per Available Seat Kilometer (CASK). Your total seat capacity earned more revenue than it cost.`);
- if(otp>=88)good.push(`On-time performance was strong at ${otp.toFixed(1)}%. Your operating policy supported reliability.`);
- if(worst&&worst.operatingResult<0)bad.push(`${state.base}–${worst.destination}: this route lost €${Math.abs(Math.round(worst.operatingResult)).toLocaleString('en-US')}. Review fare, frequency, aircraft size and fixed cost.`);
- const lowLf=routeResults.find(x=>x.loadFactor<55);
- if(lowLf)bad.push(`${state.base}–${lowLf.destination}: Load Factor was only ${lowLf.loadFactor.toFixed(1)}%. Capacity was high compared with demand.`);
- const highBelf=routeResults.find(x=>x.belf>100);
- if(highBelf)bad.push(`${state.base}–${highBelf.destination}: Break-even Load Factor (BELF) was above 100%. At the current fare and cost level, even a full aircraft would not cover total route cost.`);
+ if(best&&best.operatingResult>0)good.push(`${state.base}–${best.destination}: operating result was +€${Math.round(best.operatingResult).toLocaleString('en-US')}. Your combined fare, capacity and aircraft choice worked well.`);
+ const strongContribution=routeResults.find(x=>x.rask>x.cask&&x.operatingResult<0);
+ if(strongContribution)good.push(`${state.base}–${strongContribution.destination}: RASK was ${(strongContribution.rask*100).toFixed(2)} €c versus Direct CASK ${(strongContribution.cask*100).toFixed(2)} €c. The route covered its direct operating costs, although fixed fleet costs still affected the final result.`);
+ if(otp>=88)good.push(`On-time performance was ${otp.toFixed(1)}%, above the 88% strong-performance guide. Your operating choices supported reliability.`);
 
- return {quarter:state.quarter,eventName:event.name,revenue,operatingCost,operatingProfit,cash,costBreakdown:{...costTotals,aircraftLease:lease,fleetComplexity:complexity},passengers:pax,ask,loadFactor:lf,cask,rask,otp,cancellationRate:cancel,customerScore:customer,brandScore:brand,strategicFit:strategic,financialScore:financial,commercialScore:commercial,operationsScore:operations,resilienceScore:resilience,finalQuarterScore:score,emergencyFinancingUsed:emergency,routeResults,routeDecisions:structuredClone(state.routes),decisionFeedback:{good:good.slice(0,3),bad:bad.slice(0,3)}};
+ if(worst&&worst.operatingResult<0){
+   const d=state.routes[worst.destination]; const m=MARKETS[state.base].find(x=>x.destination===worst.destination);
+   const fare=d?.economyFare||0, ref=m?.refFare||fare;
+   const gap=ref-fare;
+   const fareText=Math.abs(gap)>=5?(gap>0?` Economy Fare was €${Math.round(gap)} below the route reference fare. Consider testing a moderate increase rather than changing several decisions at once.`:` Economy Fare was €${Math.abs(Math.round(gap))} above the route reference fare. If Load Factor is also weak, test a moderate decrease.`):` Fare was close to the reference level, so review frequency, aircraft size and fixed fleet cost first.`;
+   bad.push(`${state.base}–${worst.destination}: operating loss was €${Math.abs(Math.round(worst.operatingResult)).toLocaleString('en-US')}.${fareText}`);
+ }
+ const lowLf=routeResults.find(x=>x.loadFactor<55);
+ if(lowLf){
+   const d=state.routes[lowLf.destination]; const m=MARKETS[state.base].find(x=>x.destination===lowLf.destination);
+   const target=m?(m.lf[0]+m.lf[1])/2:70;
+   bad.push(`${state.base}–${lowLf.destination}: Load Factor was ${lowLf.loadFactor.toFixed(1)}%, about ${Math.max(0,target-lowLf.loadFactor).toFixed(1)} percentage points below the route's reference midpoint. Review the ${d?.frequency||0} flights/week, aircraft size and fare before adding more capacity.`);
+ }
+ const highBelf=routeResults.find(x=>x.belf>100);
+ if(highBelf)bad.push(`${state.base}–${highBelf.destination}: Break-even Load Factor (BELF) was ${highBelf.belf.toFixed(1)}%. Because this is above 100%, a full aircraft would still not cover total route cost. Improve revenue or reduce aircraft/fixed cost.`);
+
+ const cashStatus=cash>=20_000_000?'Healthy':cash>=8_000_000?'Caution':'Critical';
+ const cashMessage=cashStatus==='Healthy'?'Cash provides a reasonable buffer for normal operations and moderate changes.':cashStatus==='Caution'?'Cash is becoming tight. Avoid rapid fleet expansion and review loss-making routes before adding capacity.':'Cash is critical. Next quarter you must reduce capacity by grounding or returning at least one aircraft. Choose which aircraft to remove from active planning.';
+
+ return {quarter:state.quarter,eventName:event.name,revenue,operatingCost,operatingProfit,cash,costBreakdown:{...costTotals,aircraftLease:lease,fleetComplexity:complexity},passengers:pax,ask,loadFactor:lf,cask,rask,otp,cancellationRate:cancel,customerScore:customer,brandScore:brand,strategicFit:strategic,financialScore:financial,commercialScore:commercial,operationsScore:operations,resilienceScore:resilience,finalQuarterScore:score,emergencyFinancingUsed:emergency,routeResults,routeDecisions:structuredClone(state.routes),decisionFeedback:{good:good.slice(0,3),bad:bad.slice(0,3)},cashStatus,cashMessage};
 }

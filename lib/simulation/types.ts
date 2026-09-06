@@ -101,6 +101,8 @@ export type QuarterResult = {
   modelBenefitPct?:number;
   serviceDemandEffectPct?:number;
   premiumFareEffectPct?:number;
+  cashStatus?:'Healthy'|'Caution'|'Critical';
+  cashMessage?:string;
   decisionFeedback?:{
     good:string[];
     bad:string[];
