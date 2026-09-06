@@ -265,3 +265,22 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
 .caskLearning .caskRule{grid-column:1/-1;background:#eef6ff}
 .kpiHelpRow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 @media(max-width:700px){.caskLearning,.kpiHelpRow{grid-template-columns:1fr}.caskLearning .caskRule{grid-column:auto}}
+
+/* v10.4 undergraduate teaching layer */
+.cashPill{display:inline-block;margin-top:5px;padding:3px 8px;border-radius:999px;font-size:.72rem;font-weight:800}
+.cashPill.healthy,.cashWarning.healthy{background:#edf8f2;color:#216846;border:1px solid #c6e3d2}
+.cashPill.caution,.cashWarning.caution{background:#fff8e8;color:#8a6214;border:1px solid #ead7a4}
+.cashPill.critical,.cashWarning.critical{background:#fff0ef;color:#9b342e;border:1px solid #efc5c2}
+.cashWarning{border-radius:11px;padding:11px 13px}.cashWarning p{margin:4px 0 0}
+.scoreBars{display:flex;flex-direction:column;gap:10px}
+.scoreBar{display:grid;grid-template-columns:minmax(190px,1fr) 2fr 70px;align-items:center;gap:12px}
+.scoreBar>div:first-child{display:flex;flex-direction:column}.scoreBar span{font-size:.78rem;color:var(--muted)}
+.barTrack{height:10px;background:#e7ebf0;border-radius:999px;overflow:hidden}.barTrack i{display:block;height:100%;background:currentColor;border-radius:999px}
+.scoreFormula{background:#f4f7fa;border:1px solid #dce3ea;border-radius:10px;padding:11px}
+.conceptTip{position:relative;display:inline-flex;align-items:center;gap:4px;cursor:help}
+.infoDot{display:inline-flex;width:15px;height:15px;border:1px solid #9aa7b5;border-radius:50%;align-items:center;justify-content:center;font-size:.65rem;font-weight:800}
+.conceptBubble{display:none;position:absolute;z-index:50;left:0;bottom:calc(100% + 7px);width:280px;padding:9px 10px;background:#17212b;color:white;border-radius:8px;font-size:.78rem;font-weight:400;box-shadow:0 6px 18px rgba(0,0,0,.18)}
+.conceptBubble b{display:block;margin-bottom:4px}.conceptTip:hover .conceptBubble,.conceptTip:focus .conceptBubble{display:block}
+.cheatSheet{background:#f7fafc;border:1px solid #dbe3eb;border-radius:12px;padding:0 12px}.cheatSheet>summary{cursor:pointer;font-weight:800;padding:11px 0}
+.cheatGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;padding-bottom:12px}.cheatGrid>div{background:white;border:1px solid #e2e7ed;border-radius:9px;padding:10px}.cheatGrid p{font-size:.84rem;color:var(--muted);margin:4px 0 0}
+@media(max-width:700px){.scoreBar{grid-template-columns:1fr 55px}.scoreBar .barTrack{grid-column:1/-1;grid-row:2}.cheatGrid{grid-template-columns:1fr}.conceptBubble{width:230px;left:auto;right:0}}
