@@ -2,6 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {AIRCRAFT,BASES,MARKETS} from '@/lib/simulation/data';
 import {EVENTS} from '@/lib/simulation/events';
+import {estimateRouteDemand} from '@/lib/simulation/engine';
 import {KPI_HELP,OPS_HELP} from '@/lib/simulation/pedagogy';
 import {nextRegistration} from '@/lib/simulation/registrations';
 import {HARD_HOURS_DAY,HEALTHY_HOURS_DAY,maxAdditionalFrequency,tailDailyHours,turnaroundMinutes} from '@/lib/simulation/capacity';
@@ -115,6 +116,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
  const [review,setReview]=useState<QuarterResult|null>(null);
  const [journal,setJournal]=useState({mainDecision:'',reflection:''});
  const [submitMsg,setSubmitMsg]=useState('');
+ const [page,setPage]=useState<'overview'|'fleet'|'network'|'operations'|'journal'>('overview');
  const saveTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
 
  useEffect(()=>{(async()=>{
@@ -222,6 +224,15 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
    <div className="saveBadge">{saveState||'Cloud save ready'}</div>
   </header>
 
+  {state.setupComplete&&<nav className="gamePageNav" aria-label="Simulation sections">
+   <button className={page==='overview'?'active':''} onClick={()=>setPage('overview')}>Quarter Overview</button>
+   <button className={page==='fleet'?'active':''} onClick={()=>setPage('fleet')}>Fleet Management</button>
+   <button className={page==='network'?'active':''} onClick={()=>setPage('network')}>Network Planning</button>
+   <button className={page==='operations'?'active':''} onClick={()=>setPage('operations')}>Operations</button>
+   <button className={page==='journal'?'active':''} onClick={()=>setPage('journal')}>Decision Journal</button>
+  </nav>}
+
+  {(!state.setupComplete||page==='overview')&&<div className="pagePanel">
   {state.setupComplete&&<section className="card stack">
    <div className="sectionHead"><div><span className="stepTag">QUARTER BRIEFING</span><h2>Q{state.quarter} Market Outlook</h2></div><span className="quarterBadge">Q{state.quarter}/8</span></div>
    <div className="notice"><h3>{event.name}</h3><p>{event.brief}</p></div>
@@ -234,14 +245,14 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
    {state.businessModel==='FSC'&&<p className="muted">Connectivity reflects feeder breadth, international breadth and frequency. It can enlarge the effective market for an FSC, particularly at bases naturally suited to hub operations.</p>}
   </section>}
 
-  <section className="card stack">
+  {!state.setupComplete&&<section className="card stack">
    <div className="sectionHead"><div><span className="stepTag">STEP 1</span><h2>Airline & Business Model</h2></div>{state.businessModel&&<span className="selectionBadge">{state.businessModel}</span>}</div>
    <label className="fieldLabel">Airline name<input className="input" placeholder="e.g., Anatolia Air" value={state.airlineName} disabled={state.setupComplete} onChange={e=>update({airlineName:e.target.value})}/></label>
    <div className="modelChoices">
     {(['LCC','FSC'] as BusinessModel[]).map(b=><button key={b} type="button" disabled={state.setupComplete} className={'modelChoice '+(state.businessModel===b?'selected':'')} onClick={()=>update({businessModel:b})}><span className="modelCode">{b}</span><span><b>{b==='LCC'?'Low-Cost Carrier':'Full-Service Carrier'}</b><small>{b==='LCC'?'Cost discipline · dense capacity · ancillary revenue':'Multiple cabins · connectivity · yield and service'}</small></span></button>)}
    </div>
    {state.businessModel&&<ModelTeachingCard model={state.businessModel}/>}
-  </section>
+  </section>}
 
   {!state.setupComplete&&<section className="card stack">
    <div className="sectionHead"><div><span className="stepTag">STEP 2</span><h2>Choose Your Base</h2></div>{state.base&&<span className="selectionBadge">{state.base}</span>}</div>
@@ -253,7 +264,9 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
    </button>)}</div>
   </section>}
 
-  <section className="card stack">
+  </div>}
+
+  {(!state.setupComplete||page==='fleet')&&<section className="card stack">
    <div className="sectionHead"><div><span className="stepTag">{state.setupComplete?'FLEET MANAGEMENT':'STEP 3'}</span><h2>{state.setupComplete?'Fleet Management':'Create Your Initial Fleet'}</h2></div><span className={'fleetCounter '+(!state.setupComplete&&startupCount>=2?'good':'')}>{state.setupComplete?`${activeTails.length} active aircraft`:`${startupCount}/6 aircraft selected`}</span></div>
    {!state.setupComplete?<>
     <p className="muted">Select between <b>2 and 6 aircraft</b> in any combination. A smaller fleet preserves cash but limits network capacity and operational flexibility. Registrations beginning with <b>TC-</b> are assigned automatically from your airline name.</p>
@@ -286,14 +299,14 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
     </article>
    })}
    </div>
-  </section>
+  </section>}
 
   {!state.setupComplete&&<section className="card setupFooter">
    <div><b>Ready to establish the airline?</b><p className="muted">You can change the airline name, business model, base and startup fleet until you complete setup.</p></div>
    <button className="btn" disabled={!state.airlineName.trim()||!state.businessModel||!state.base||startupCount<2||startupCount>6} onClick={()=>update({setupComplete:true})}>Complete Airline Setup →</button>
   </section>}
 
-  {state.setupComplete&&state.base&&activeTails.length>=2&&<section className="card stack">
+  {state.setupComplete&&page==='network'&&state.base&&activeTails.length>=2&&<section className="card stack">
    <div className="sectionHead"><div><span className="stepTag">NETWORK PLANNING</span><h2>Browse Markets & Build Your Network</h2></div><span className="selectionBadge">{state.base} base</span></div>
    <p className="muted">Choose Domestic or International and scroll through the available markets. The game does not assign routes for you. Compare market conditions first, then select only the routes you want to operate.</p>
    <div className="metrics"><div className="metric"><small>Destinations</small><strong>{activeRoutes.length}</strong></div><div className="metric"><small>Domestic routes</small><strong>{activeRoutes.filter(r=>r.domestic).length}</strong></div><div className="metric"><small>International routes</small><strong>{activeRoutes.filter(r=>!r.domestic).length}</strong></div><div className="metric"><small>Weekly departures</small><strong>{activeRoutes.reduce((a,r)=>a+r.frequency,0)}</strong></div></div>
@@ -307,7 +320,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
     return <article className={'marketCard '+(r?'selectedRoute':'')} key={m.destination}>
      <div className="marketTop">
       <div><span className="routeCode">{state.base} → {m.destination}</span><h3>{m.name}</h3><p>{m.distance} km</p></div>
-      <div className="forecastBox"><small>Market reference fare</small><b>{money(m.refFare)}</b><small>Estimated market LF</small><strong>{m.lf[0]}–{m.lf[1]}%</strong></div>
+      <div className="forecastBox"><small>Market reference fare</small><b>{money(m.refFare)}</b><small>Reference-condition LF range</small><strong>{m.lf[0]}–{m.lf[1]}%</strong><small>Assumes approximately reference fare, A320-class capacity and ~7 weekly flights.</small></div>
      </div>
      <div className="marketFacts"><span>Demand <b>{m.demand}</b></span><span>Business share <b>{m.business}%</b></span><span>Competition <b>{stars(m.competition)}</b></span><span>Seasonality <b>{stars(m.seasonality)}</b></span></div>
      {!r?<button className="btn" onClick={()=>addRoute(m.destination)}>Select This Route</button>:<>
@@ -324,8 +337,15 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
         <label className="fieldLabel">Cabin allocation<select className="input" disabled={r.status==='suspended'} value={r.cabinMode} onChange={e=>setRoute(m.destination,{cabinMode:e.target.value as any})}><option value="economy">Economy-heavy</option><option value="balanced">Balanced (default)</option><option value="premium">Premium-heavy</option><option value="custom">Custom</option></select></label>
         <label className="fieldLabel">FSC service level<select className="input" disabled={r.status==='suspended'} value={r.serviceLevel} onChange={e=>setRoute(m.destination,{serviceLevel:e.target.value as any})}><option>Basic</option><option>Standard</option><option>Premium</option></select></label>
         {r.cabinMode==='custom'&&cs&&<div className="customCabin"><div className="customCabinHead"><div><b>Custom Cabin Allocation</b><p>1 C seat uses the simplified cabin space of 2 Y seats.</p></div><span>{cs.c}C + {cs.y}Y seats</span></div><div className="grid"><label>Business Class seats (C)<input className="input" type="number" min={0} value={cs.c} onChange={e=>setRoute(m.destination,{customC:Number(e.target.value)})}/></label><label>Economy Class seats (Y)<input className="input" type="number" min={0} value={cs.y} onChange={e=>setRoute(m.destination,{customY:Number(e.target.value)})}/></label></div></div>}
-       </>:<label className="fieldLabel">Ancillary strategy<select className="input" disabled={r.status==='suspended'} value={r.ancillary} onChange={e=>setRoute(m.destination,{ancillary:e.target.value as any})}><option>Low</option><option>Medium</option><option>High</option></select></label>}
+       </>:<div className="ancillaryBlock"><label className="fieldLabel">Ancillary strategy<select className="input" disabled={r.status==='suspended'} value={r.ancillary} onChange={e=>setRoute(m.destination,{ancillary:e.target.value as any})}><option>Low</option><option>Medium</option><option>High</option></select></label>
+        <div className="helpbox ancillaryHelp">{r.ancillary==='Low'?<><b>Low ancillary strategy</b><p>Fewer optional charges and a simpler total price. Expected ancillary revenue is about €11 per passenger, but demand receives a small positive effect.</p><p><b>Trade-off:</b> easier customer proposition, lower ancillary revenue.</p></>:r.ancillary==='High'?<><b>High ancillary strategy</b><p>More paid extras and stronger monetisation. Expected ancillary revenue is about €31 per passenger, but demand is slightly reduced because the perceived trip price is higher.</p><p><b>Trade-off:</b> higher revenue per passenger, greater demand/customer-value risk.</p></>:<><b>Medium ancillary strategy</b><p>Balanced optional-service pricing. Expected ancillary revenue is about €20 per passenger with no direct demand adjustment.</p><p><b>Trade-off:</b> balanced monetisation and customer acceptance.</p></>}</div></div>}
       </div>
+      {(()=>{const e=estimateRouteDemand(state,r,m,event);return <div className="demandPreview">
+       <div><small>Current-plan demand forecast</small><strong>{num(e.demand)} passengers / quarter</strong></div>
+       <div><small>Expected LF with current aircraft, fare & frequency</small><strong>{pct(e.expectedLf)}</strong></div>
+       <div><small>Fare effect on demand</small><strong>{e.fareDemandEffect>=1?'+':''}{((e.fareDemandEffect-1)*100).toFixed(1)}%</strong></div>
+       <div><small>Frequency demand stimulation</small><strong>{((e.frequencyDemandEffect-1)*100)>=0?'+':''}{((e.frequencyDemandEffect-1)*100).toFixed(1)}%</strong></div>
+      </div>})()}
       <div className="routeActions"><span className={'statusPill '+r.status}>{r.status==='active'?'Active route':'Suspended'}</span><button className="btn alt" onClick={()=>suspend(m.destination)}>{r.status==='active'?'Suspend Route':'Reactivate Route'}</button></div>
       {state.results.some(q=>q.routeResults.some(x=>x.destination===m.destination))&&<details className="historyDetails"><summary>View route history</summary><div style={{overflowX:'auto'}}><table cellPadding="7"><thead><tr><th>Quarter</th><th>Aircraft</th><th>Freq</th><th>Y fare</th><th>C fare</th><th>LF</th><th>Operating result</th><th>BELF</th></tr></thead><tbody>{state.results.map(q=>{const h=q.routeResults.find(x=>x.destination===m.destination);if(!h)return null;const d=q.routeDecisions?.[m.destination];return <tr key={q.quarter}><td>Q{q.quarter}</td><td>{d?.tail||'—'}</td><td>{d?.frequency??'—'}</td><td>{d?money(d.economyFare):'—'}</td><td>{d?.businessFare?money(d.businessFare):'—'}</td><td>{pct(h.loadFactor)}</td><td>{money(h.operatingResult)}</td><td>{pct(h.belf)}</td></tr>})}</tbody></table></div></details>}
      </>}
@@ -334,7 +354,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
    </div>
   </section>}
 
-  {state.setupComplete&&<section className="card stack">
+  {state.setupComplete&&page==='operations'&&<section className="card stack">
    <div className="sectionHead"><div><span className="stepTag">OPERATIONS</span><h2>Operational Policy</h2></div></div>
    <p className="muted">These choices represent management-level trade-offs. Select an option to see what it means, why you might choose it, and what you give up in return.</p>
    <div className="operationsGrid">
@@ -344,12 +364,12 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
    </div>
   </section>}
 
-  {state.setupComplete&&<>
+  {state.setupComplete&&page==='journal'&&<>
    <section className="card stack"><div className="sectionHead"><div><span className="stepTag">DECISION JOURNAL</span><h2>Management Reflection</h2></div></div><p className="muted">{mode==='assessment'?'Both entries are required before Assessment submission.':'Optional in Practice Mode.'}</p><label>What was the most important management decision you made this quarter?<textarea className="input" maxLength={300} rows={3} value={journal.mainDecision} onChange={e=>setJournal({...journal,mainDecision:e.target.value})}/></label><label>How did this quarter&apos;s market development influence your decisions?<textarea className="input" maxLength={300} rows={3} value={journal.reflection} onChange={e=>setJournal({...journal,reflection:e.target.value})}/></label></section>
    <section className="card submitCard"><div><h3>Ready to close Q{state.quarter}?</h3><p className="muted">Submitted Assessment quarters cannot be edited. Review routes, aircraft utilisation, fares, cabin allocation and Operations choices first.</p>{submitMsg&&<div className="warn">{submitMsg}</div>}</div><button className="btn bigBtn" onClick={submitQuarter}>Submit Q{state.quarter} & Calculate Results</button></section>
   </>}
 
-  {state.results.length>0&&<History state={state}/>}
+  {state.results.length>0&&page==='overview'&&<History state={state}/>}
  </main>
 }
 
@@ -362,10 +382,13 @@ function QuarterReview({result,state,onContinue}:{result:QuarterResult;state:Gam
  return <main className="shell stack">
   <header className="gameHeader"><div><span className="eyebrow">{final?'FINAL BOARD REVIEW':'QUARTER REVIEW'}</span><h1>{final?'Two-Year Management Review':`Q${result.quarter} Results`}</h1><p className="muted">{result.eventName}</p></div>{!final&&<span className="quarterBadge">Q{result.quarter}/8 complete</span>}</header>
   {result.emergencyFinancingUsed&&<div className="danger"><b>Liquidity Crisis:</b> €10 million emergency financing was injected. This protects continuity but damages financial performance.</div>}
-  <section className="card stack"><h2>Quarter Performance</h2><div className="metrics"><div className="metric"><small>Operating Profit</small><strong>{money(result.operatingProfit)}</strong></div><div className="metric"><small>Cash</small><strong>{money(result.cash)}</strong></div><div className="metric"><small>Load Factor</small><strong>{pct(result.loadFactor)}</strong></div><div className="metric"><small>Quarter Score</small><strong>{result.finalQuarterScore.toFixed(1)}</strong></div></div></section>
+  <section className="card stack"><h2>Quarter Performance</h2><div className="metrics"><div className="metric"><small>Revenue</small><strong>{money(result.revenue)}</strong></div><div className="metric"><small>Operating Cost</small><strong>{money(result.operatingCost)}</strong></div><div className="metric"><small>Operating Profit</small><strong>{money(result.operatingProfit)}</strong></div><div className="metric"><small>Cash</small><strong>{money(result.cash)}</strong></div><div className="metric"><small>Load Factor</small><strong>{pct(result.loadFactor)}</strong></div><div className="metric"><small>Quarter Score</small><strong>{result.finalQuarterScore.toFixed(1)}</strong></div></div>
+  {result.costBreakdown&&<div className="costBreakdown"><h3>Operating Cost Breakdown</h3><p className="muted">Costs respond to the aircraft you operate, sector length, airport environment, fuel conditions, fleet structure and your Operations choices.</p><div className="costGrid">
+   <div><small>Fuel</small><b>{money(result.costBreakdown.fuel)}</b></div><div><small>Crew / wages</small><b>{money(result.costBreakdown.crew)}</b></div><div><small>Airport fees</small><b>{money(result.costBreakdown.airport)}</b></div><div><small>ATC / navigation</small><b>{money(result.costBreakdown.atc)}</b></div><div><small>Maintenance</small><b>{money(result.costBreakdown.maintenance)}</b></div><div><small>Passenger service</small><b>{money(result.costBreakdown.service)}</b></div><div><small>Aircraft lease</small><b>{money(result.costBreakdown.aircraftLease)}</b></div><div><small>Fleet complexity</small><b>{money(result.costBreakdown.fleetComplexity)}</b></div>
+  </div></div>}</section>
   <section className="card stack"><h2>Learn from the KPIs</h2><p className="muted">Use the explanations below to diagnose the quarter before you change the airline for the next planning period.</p><div className="grid"><div className="card"><h3>RASK · {cent(result.rask)}</h3><KpiHelp id="rask"/></div><div className="card"><h3>CASK · {cent(result.cask)}</h3><KpiHelp id="cask"/></div><div className="card"><h3>Load Factor · {pct(result.loadFactor)}</h3><KpiHelp id="loadFactor"/></div><div className="card"><h3>OTP · {pct(result.otp)}</h3><KpiHelp id="otp"/></div></div><div className="notice"><b>How to read this quarter:</b> First compare RASK with CASK. Then compare each route&apos;s actual Load Factor with BELF. A route may make a positive direct contribution and still have a negative operating result after fixed fleet costs are allocated.</div></section>
   <section className="card stack"><h2>Management Scores</h2><div className="metrics"><div className="metric"><small>Financial</small><strong>{result.financialScore.toFixed(0)}</strong></div><div className="metric"><small>Strategic Fit</small><strong>{result.strategicFit.toFixed(0)}</strong></div><div className="metric"><small>Commercial</small><strong>{result.commercialScore.toFixed(0)}</strong></div><div className="metric"><small>Operations</small><strong>{result.operationsScore.toFixed(0)}</strong></div><div className="metric"><small>Customer</small><strong>{result.customerScore.toFixed(0)}</strong></div><div className="metric"><small>Resilience</small><strong>{result.resilienceScore.toFixed(0)}</strong></div></div></section>
-  <section className="card stack"><h2>Route Results</h2>{result.routeResults.map(r=><div className="card stack" key={r.destination}><div className="top"><div><h3>{state.base} → {r.destination}</h3><p>Passengers {num(r.passengers)} · LF {pct(r.loadFactor)} · BELF {pct(r.belf)}</p>{r.businessLoadFactor!==undefined&&<p>C Load Factor {pct(r.businessLoadFactor)} · Y Load Factor {pct(r.economyLoadFactor||0)}</p>}</div><div><b>{money(r.operatingResult)}</b><br/><span className="muted">Operating result</span></div></div><div className="metrics"><div className="metric"><small>Route contribution</small><strong>{money(r.contribution)}</strong></div><div className="metric"><small>Unserved demand</small><strong>{num(r.unservedDemand)}</strong></div><div className="metric"><small>RASK</small><strong>{cent(r.rask)}</strong></div><div className="metric"><small>Direct CASK</small><strong>{cent(r.cask)}</strong></div></div><KpiHelp id="belf"/><KpiHelp id="contribution"/><KpiHelp id="unserved"/></div>)}</section>
+  <section className="card stack"><h2>Route Results</h2>{result.routeResults.map(r=><div className="card stack" key={r.destination}><div className="top"><div><h3>{state.base} → {r.destination}</h3><p>Passengers {num(r.passengers)} · LF {pct(r.loadFactor)} · BELF {pct(r.belf)}</p>{r.businessLoadFactor!==undefined&&<p>C Load Factor {pct(r.businessLoadFactor)} · Y Load Factor {pct(r.economyLoadFactor||0)}</p>}</div><div><b>{money(r.operatingResult)}</b><br/><span className="muted">Operating result</span></div></div><div className="metrics"><div className="metric"><small>Route contribution</small><strong>{money(r.contribution)}</strong></div><div className="metric"><small>Unserved demand</small><strong>{num(r.unservedDemand)}</strong></div><div className="metric"><small>RASK</small><strong>{cent(r.rask)}</strong></div><div className="metric"><small>Direct CASK</small><strong>{cent(r.cask)}</strong></div></div>{r.costBreakdown&&<details className="teachDetails"><summary>View route cost breakdown</summary><div className="costGrid routeCosts"><div><small>Fuel</small><b>{money(r.costBreakdown.fuel)}</b></div><div><small>Crew</small><b>{money(r.costBreakdown.crew)}</b></div><div><small>Airport</small><b>{money(r.costBreakdown.airport)}</b></div><div><small>ATC</small><b>{money(r.costBreakdown.atc)}</b></div><div><small>Maintenance</small><b>{money(r.costBreakdown.maintenance)}</b></div><div><small>Service</small><b>{money(r.costBreakdown.service)}</b></div><div><small>Allocated lease</small><b>{money(r.costBreakdown.allocatedLease)}</b></div></div></details>}<KpiHelp id="belf"/><KpiHelp id="contribution"/><KpiHelp id="unserved"/></div>)}</section>
   {final?<FinalReview state={state}/>:<section className="card nextPlanning"><div><h2>Plan Q{result.quarter+1}</h2><p>Use these results to revise routes, specific TC-XXX aircraft assignments, weekly frequency, fares, FSC cabin allocation, fleet size and Operations choices.</p></div><button className="btn bigBtn" onClick={onContinue}>Begin Q{result.quarter+1} Planning & Adjustments →</button></section>}
  </main>
 }
