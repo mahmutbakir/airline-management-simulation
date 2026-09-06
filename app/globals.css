@@ -187,3 +187,36 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
  .quarterHistoryNav{grid-template-columns:1fr}
  .quarterHistoryNav button,.quarterHistoryNav button:last-child{width:100%;justify-self:stretch}
 }
+
+/* v9.6 seat map visualisation */
+.seatMapWrap{grid-column:1/-1}
+.seatMapCard{border:1px solid #d6deea;background:linear-gradient(180deg,#fbfdff,#f4f8fc);border-radius:16px;padding:14px}
+.seatMapHead{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}
+.seatMapHead h4{margin:3px 0 4px}
+.seatLegend{display:flex;gap:12px;flex-wrap:wrap;font-size:.84rem;color:var(--muted)}
+.seatLegend span{display:flex;align-items:center;gap:6px}
+.seatLegendDot{width:11px;height:11px;border-radius:3px;display:inline-block;border:1px solid rgba(0,0,0,.12)}
+.seatLegendDot.business,.businessSeat{background:#d8b15a}
+.seatLegendDot.economy,.economySeat{background:#7fa9d6}
+.aircraftBody{max-width:390px;margin:0 auto;background:white;border:2px solid #c9d2dd;border-radius:52% 52% 18% 18% / 5% 5% 3% 3%;padding:9px 13px 16px;box-shadow:inset 0 0 0 4px #f4f6f8}
+.cockpit{text-align:center;color:#6f7d8f;font-size:1.15rem;margin-bottom:4px}
+.seatRows{display:flex;flex-direction:column;gap:3px}
+.seatRow{display:grid;grid-template-columns:22px 1fr 18px 1fr;align-items:center;gap:4px;min-height:18px}
+.rowNo{font-size:.62rem;color:#8c96a4;text-align:right;padding-right:3px}
+.seatSide{display:flex;gap:3px}
+.seatSide.left{justify-content:flex-end}
+.seatSide.right{justify-content:flex-start}
+.aisle{height:100%;border-left:1px dashed #d8dde5;border-right:1px dashed #d8dde5}
+.seat{display:inline-block;border:1px solid rgba(0,0,0,.13);box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+.economySeat{width:14px;height:14px;border-radius:4px 4px 3px 3px}
+.businessSeat{width:18px;height:17px;border-radius:5px 5px 4px 4px}
+.businessRow{margin-bottom:1px}
+.tailCone{width:36%;height:10px;margin:7px auto -5px;border-bottom:2px solid #c9d2dd;border-radius:50%}
+.seatMapNote{margin-top:10px;font-size:.82rem;color:var(--muted);text-align:center}
+@media(max-width:600px){
+ .seatMapHead{flex-direction:column}
+ .aircraftBody{max-width:100%}
+ .economySeat{width:12px;height:12px}
+ .businessSeat{width:15px;height:15px}
+ .seatRow{grid-template-columns:18px 1fr 14px 1fr}
+}
