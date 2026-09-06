@@ -108,6 +108,27 @@ function FrequencyControl({state,route,destination,disabled,onChange}:{state:Gam
  </div>
 }
 
+
+const PAGE_ORDER = ['overview','fleet','network','operations','journal'] as const;
+type GamePageKey = typeof PAGE_ORDER[number];
+
+function SectionPager({page,setPage}:{page:GamePageKey;setPage:(p:GamePageKey)=>void}){
+ const idx=PAGE_ORDER.indexOf(page);
+ const prev=idx>0?PAGE_ORDER[idx-1]:null;
+ const next=idx<PAGE_ORDER.length-1?PAGE_ORDER[idx+1]:null;
+ const label=(p:GamePageKey)=>({
+  overview:'Quarter Overview',
+  fleet:'Fleet Management',
+  network:'Network Planning',
+  operations:'Operations',
+  journal:'Decision Journal'
+ } as Record<GamePageKey,string>)[p];
+ return <div className="sectionPager">
+  <div>{prev&&<button className="btn alt" type="button" onClick={()=>setPage(prev)}>← Back to {label(prev)}</button>}</div>
+  <div>{next&&<button className="btn" type="button" onClick={()=>setPage(next)}>Next: {label(next)} →</button>}</div>
+ </div>
+}
+
 export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;forceNewPractice?:boolean}){
  const [gameId,setGameId]=useState<string|null>(null);
  const [state,setState]=useState<GameState>(initialGameState);
@@ -116,7 +137,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
  const [review,setReview]=useState<QuarterResult|null>(null);
  const [journal,setJournal]=useState({mainDecision:'',reflection:''});
  const [submitMsg,setSubmitMsg]=useState('');
- const [page,setPage]=useState<'overview'|'fleet'|'network'|'operations'|'journal'>('overview');
+ const [page,setPage]=useState<GamePageKey>('overview');
  const saveTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
 
  useEffect(()=>{(async()=>{
@@ -204,6 +225,17 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
   update({routes:{...state.routes,[dest]:next}})
  }
  function suspend(dest:string){const r=state.routes[dest];if(r)update({routes:{...state.routes,[dest]:{...r,status:r.status==='active'?'suspended':'active'}}})}
+
+ async function deletePracticeAndRestart(){
+  if(mode!=='practice'||!gameId)return;
+  const ok=confirm('Delete this entire Practice session and start again from Q1? This will permanently remove this Practice game and its saved progress. Your Assessment is not affected.');
+  if(!ok)return;
+  const r=await fetch('/api/game/delete-practice',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({gameId})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){alert(j.error||'Could not delete Practice session.');return}
+  window.location.href='/game?mode=practice&new=1';
+ }
+
  async function submitQuarter(){
   if(!gameId)return; setSubmitMsg('');
   if(!state.setupComplete)return setSubmitMsg('Complete airline setup first.');
@@ -216,7 +248,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
  function beginPlanning(){setReview(null);setSubmitMsg('');window.scrollTo({top:0,behavior:'smooth'})}
 
  if(loading)return <main className="shell"><div className="card">Loading game…</div></main>;
- if(review)return <QuarterReview result={review} state={state} onContinue={beginPlanning}/>;
+ if(review)return <QuarterReview result={review} state={state} mode={mode} onContinue={beginPlanning} onReviewQuarter={q=>{const found=state.results.find(r=>r.quarter===q);if(found)setReview(found)}}/>;
 
  return <main className="shell stack">
   <header className="gameHeader">
@@ -264,6 +296,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
    </button>)}</div>
   </section>}
 
+  {state.setupComplete&&page==='overview'&&<SectionPager page={page} setPage={setPage}/>} 
   </div>}
 
   {(!state.setupComplete||page==='fleet')&&<section className="card stack">
@@ -299,6 +332,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
     </article>
    })}
    </div>
+   {state.setupComplete&&page==='fleet'&&<SectionPager page={page} setPage={setPage}/>}
   </section>}
 
   {!state.setupComplete&&<section className="card setupFooter">
@@ -352,6 +386,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
     </article>
    })}
    </div>
+   <SectionPager page={page} setPage={setPage}/>
   </section>}
 
   {state.setupComplete&&page==='operations'&&<section className="card stack">
@@ -362,14 +397,20 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
     <div className="operationBlock"><label><b>Crew Reserve</b><select className="input" value={state.operations.crewReserve} onChange={e=>update({operations:{...state.operations,crewReserve:e.target.value as any}})}><option>Lean</option><option>Standard</option><option>High</option></select></label><OpsCard group="crewReserve" value={state.operations.crewReserve}/></div>
     <div className="operationBlock"><label><b>Maintenance Approach</b><select className="input" value={state.operations.maintenance} onChange={e=>update({operations:{...state.operations,maintenance:e.target.value as any}})}><option>Cost-focused</option><option>Balanced</option><option>Reliability-focused</option></select></label><OpsCard group="maintenance" value={state.operations.maintenance}/></div>
    </div>
+   <SectionPager page={page} setPage={setPage}/>
   </section>}
 
   {state.setupComplete&&page==='journal'&&<>
    <section className="card stack"><div className="sectionHead"><div><span className="stepTag">DECISION JOURNAL</span><h2>Management Reflection</h2></div></div><p className="muted">{mode==='assessment'?'Both entries are required before Assessment submission.':'Optional in Practice Mode.'}</p><label>What was the most important management decision you made this quarter?<textarea className="input" maxLength={300} rows={3} value={journal.mainDecision} onChange={e=>setJournal({...journal,mainDecision:e.target.value})}/></label><label>How did this quarter&apos;s market development influence your decisions?<textarea className="input" maxLength={300} rows={3} value={journal.reflection} onChange={e=>setJournal({...journal,reflection:e.target.value})}/></label></section>
+   <SectionPager page={page} setPage={setPage}/>
    <section className="card submitCard"><div><h3>Ready to close Q{state.quarter}?</h3><p className="muted">Submitted Assessment quarters cannot be edited. Review routes, aircraft utilisation, fares, cabin allocation and Operations choices first.</p>{submitMsg&&<div className="warn">{submitMsg}</div>}</div><button className="btn bigBtn" onClick={submitQuarter}>Submit Q{state.quarter} & Calculate Results</button></section>
   </>}
 
   {state.results.length>0&&page==='overview'&&<History state={state}/>}
+  {mode==='practice'&&state.setupComplete&&page==='overview'&&<section className="card practiceResetCard">
+   <div><span className="stepTag">PRACTICE CONTROL</span><h3>Start over from Q1</h3><p className="muted">Practice can be repeated. This deletes only the current Practice session and does not affect your Assessment attempt.</p></div>
+   <button className="dangerButton" type="button" onClick={deletePracticeAndRestart}>Delete Practice & Start Over</button>
+  </section>}
  </main>
 }
 
@@ -377,10 +418,15 @@ function History({state}:{state:GameState}){
  return <section className="card stack"><div className="sectionHead"><div><span className="stepTag">HISTORY</span><h2>Performance History</h2></div></div><div style={{overflowX:'auto'}}><table cellPadding="8"><thead><tr><th>Q</th><th>Profit</th><th>Cash</th><th>LF</th><th>RASK</th><th>CASK</th><th>OTP</th><th>Strategic Fit</th></tr></thead><tbody>{state.results.map(r=><tr key={r.quarter}><td>Q{r.quarter}</td><td>{money(r.operatingProfit)}</td><td>{money(r.cash)}</td><td>{pct(r.loadFactor)}</td><td>{cent(r.rask)}</td><td>{cent(r.cask)}</td><td>{pct(r.otp)}</td><td>{r.strategicFit.toFixed(0)}</td></tr>)}</tbody></table></div></section>
 }
 
-function QuarterReview({result,state,onContinue}:{result:QuarterResult;state:GameState;onContinue:()=>void}){
+function QuarterReview({result,state,mode,onContinue,onReviewQuarter}:{result:QuarterResult;state:GameState;mode:GameMode;onContinue:()=>void;onReviewQuarter:(q:number)=>void}){
  const final=result.quarter===8;
  return <main className="shell stack">
   <header className="gameHeader"><div><span className="eyebrow">{final?'FINAL BOARD REVIEW':'QUARTER REVIEW'}</span><h1>{final?'Two-Year Management Review':`Q${result.quarter} Results`}</h1><p className="muted">{result.eventName}</p></div>{!final&&<span className="quarterBadge">Q{result.quarter}/8 complete</span>}</header>
+  {mode==='practice'&&state.results.length>0&&<div className="quarterHistoryNav">
+   <button className="btn alt" disabled={!state.results.some(r=>r.quarter===result.quarter-1)} onClick={()=>onReviewQuarter(result.quarter-1)}>← Previous Quarter</button>
+   <div><small>Practice result history</small><b>Q{result.quarter}</b></div>
+   <button className="btn alt" disabled={!state.results.some(r=>r.quarter===result.quarter+1)} onClick={()=>onReviewQuarter(result.quarter+1)}>Next Quarter →</button>
+  </div>}
   {result.emergencyFinancingUsed&&<div className="danger"><b>Liquidity Crisis:</b> €10 million emergency financing was injected. This protects continuity but damages financial performance.</div>}
   <section className="card stack"><h2>Quarter Performance</h2><div className="metrics"><div className="metric"><small>Revenue</small><strong>{money(result.revenue)}</strong></div><div className="metric"><small>Operating Cost</small><strong>{money(result.operatingCost)}</strong></div><div className="metric"><small>Operating Profit</small><strong>{money(result.operatingProfit)}</strong></div><div className="metric"><small>Cash</small><strong>{money(result.cash)}</strong></div><div className="metric"><small>Load Factor</small><strong>{pct(result.loadFactor)}</strong></div><div className="metric"><small>Quarter Score</small><strong>{result.finalQuarterScore.toFixed(1)}</strong></div></div>
   {result.costBreakdown&&<div className="costBreakdown"><h3>Operating Cost Breakdown</h3><p className="muted">Costs respond to the aircraft you operate, sector length, airport environment, fuel conditions, fleet structure and your Operations choices.</p><div className="costGrid">
@@ -389,7 +435,7 @@ function QuarterReview({result,state,onContinue}:{result:QuarterResult;state:Gam
   <section className="card stack"><h2>Learn from the KPIs</h2><p className="muted">Use the explanations below to diagnose the quarter before you change the airline for the next planning period.</p><div className="grid"><div className="card"><h3>RASK · {cent(result.rask)}</h3><KpiHelp id="rask"/></div><div className="card"><h3>CASK · {cent(result.cask)}</h3><KpiHelp id="cask"/></div><div className="card"><h3>Load Factor · {pct(result.loadFactor)}</h3><KpiHelp id="loadFactor"/></div><div className="card"><h3>OTP · {pct(result.otp)}</h3><KpiHelp id="otp"/></div></div><div className="notice"><b>How to read this quarter:</b> First compare RASK with CASK. Then compare each route&apos;s actual Load Factor with BELF. A route may make a positive direct contribution and still have a negative operating result after fixed fleet costs are allocated.</div></section>
   <section className="card stack"><h2>Management Scores</h2><div className="metrics"><div className="metric"><small>Financial</small><strong>{result.financialScore.toFixed(0)}</strong></div><div className="metric"><small>Strategic Fit</small><strong>{result.strategicFit.toFixed(0)}</strong></div><div className="metric"><small>Commercial</small><strong>{result.commercialScore.toFixed(0)}</strong></div><div className="metric"><small>Operations</small><strong>{result.operationsScore.toFixed(0)}</strong></div><div className="metric"><small>Customer</small><strong>{result.customerScore.toFixed(0)}</strong></div><div className="metric"><small>Resilience</small><strong>{result.resilienceScore.toFixed(0)}</strong></div></div></section>
   <section className="card stack"><h2>Route Results</h2>{result.routeResults.map(r=><div className="card stack" key={r.destination}><div className="top"><div><h3>{state.base} → {r.destination}</h3><p>Passengers {num(r.passengers)} · LF {pct(r.loadFactor)} · BELF {pct(r.belf)}</p>{r.businessLoadFactor!==undefined&&<p>C Load Factor {pct(r.businessLoadFactor)} · Y Load Factor {pct(r.economyLoadFactor||0)}</p>}</div><div><b>{money(r.operatingResult)}</b><br/><span className="muted">Operating result</span></div></div><div className="metrics"><div className="metric"><small>Route contribution</small><strong>{money(r.contribution)}</strong></div><div className="metric"><small>Unserved demand</small><strong>{num(r.unservedDemand)}</strong></div><div className="metric"><small>RASK</small><strong>{cent(r.rask)}</strong></div><div className="metric"><small>Direct CASK</small><strong>{cent(r.cask)}</strong></div></div>{r.costBreakdown&&<details className="teachDetails"><summary>View route cost breakdown</summary><div className="costGrid routeCosts"><div><small>Fuel</small><b>{money(r.costBreakdown.fuel)}</b></div><div><small>Crew</small><b>{money(r.costBreakdown.crew)}</b></div><div><small>Airport</small><b>{money(r.costBreakdown.airport)}</b></div><div><small>ATC</small><b>{money(r.costBreakdown.atc)}</b></div><div><small>Maintenance</small><b>{money(r.costBreakdown.maintenance)}</b></div><div><small>Service</small><b>{money(r.costBreakdown.service)}</b></div><div><small>Allocated lease</small><b>{money(r.costBreakdown.allocatedLease)}</b></div></div></details>}<KpiHelp id="belf"/><KpiHelp id="contribution"/><KpiHelp id="unserved"/></div>)}</section>
-  {final?<FinalReview state={state}/>:<section className="card nextPlanning"><div><h2>Plan Q{result.quarter+1}</h2><p>Use these results to revise routes, specific TC-XXX aircraft assignments, weekly frequency, fares, FSC cabin allocation, fleet size and Operations choices.</p></div><button className="btn bigBtn" onClick={onContinue}>Begin Q{result.quarter+1} Planning & Adjustments →</button></section>}
+  {final?<FinalReview state={state}/>:<section className="card nextPlanning"><div><h2>{result.quarter<state.quarter?'Return to Current Planning':`Plan Q${result.quarter+1}`}</h2><p>{result.quarter<state.quarter?'You are reviewing a completed Practice quarter. Return to the current planning quarter when you are ready.':'Use these results to revise routes, specific TC-XXX aircraft assignments, weekly frequency, fares, FSC cabin allocation, fleet size and Operations choices.'}</p></div><button className="btn bigBtn" onClick={onContinue}>{result.quarter<state.quarter?`Return to Q${state.quarter} Planning →`:`Begin Q${result.quarter+1} Planning & Adjustments →`}</button></section>}
  </main>
 }
 
