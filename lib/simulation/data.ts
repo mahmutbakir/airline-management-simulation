@@ -20,7 +20,7 @@ export const AIRCRAFT=[
  {id:'B77W',name:'Boeing 777-300ER',lcc:'396 economy seats',fsc:'40C + 340Y seats',range:'~13,890 km',rangeKm:13890,lease:680000,eff:3,category:'widebody',role:'High-capacity long-haul aircraft',interior:'Large twin-aisle cabin with very high passenger and cargo capacity.',best:['Very high-demand long-haul routes','Large hub-to-hub markets'],adv:['Very high revenue capacity','Strong cargo capability','Useful on dense long-haul routes'],con:['High fuel and airport costs','Very high overcapacity risk on weak routes']}
 ] as const;
 
-export type Market=export type Market={destination:string;name:string;domestic:boolean;distance:number;demand:'Medium'|'High'|'Very High';refFare:number;business:number;competition:number;seasonality:number;lf:[number,number]};
+export type Market={destination:string;name:string;domestic:boolean;distance:number;demand:'Medium'|'High'|'Very High';refFare:number;business:number;competition:number;seasonality:number;lf:[number,number]};
 export const MARKETS:Record<BaseCode,Market[]>={
  IST:[
   {destination:'ADB',name:'Izmir',domestic:true,distance:330,demand:'Very High',refFare:65,business:35,competition:5,seasonality:2,lf:[78,90]},
