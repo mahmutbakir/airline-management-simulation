@@ -74,7 +74,7 @@ export const MARKETS:Record<BaseCode,Market[]>={
   {destination:'VIE',name:'Vienna',domestic:false,distance:1600,demand:'Medium',refFare:125,business:35,competition:2,seasonality:1,lf:[72,85]},
   {destination:'VKO',name:'Moscow Vnukovo',domestic:false,distance:1850,demand:'Medium',refFare:135,business:20,competition:3,seasonality:3,lf:[70,84]},
   {destination:'AUH',name:'Abu Dhabi',domestic:false,distance:2600,demand:'Medium',refFare:155,business:35,competition:3,seasonality:1,lf:[70,84]},
-  {destination:'JFK',name:'New York John F. Kennedy',domestic:false,distance:8400,demand:'Medium',refFare:470,business:35,competition:2,seasonality:2,lf:[62,76]}
+  {destination:'BKK',name:'Bangkok Suvarnabhumi',domestic:false,distance:7100,demand:'Medium',refFare:405,business:20,competition:3,seasonality:3,lf:[66,80]}
  ],
  ADB:[
   {destination:'IST',name:'Istanbul',domestic:true,distance:330,demand:'Very High',refFare:65,business:35,competition:5,seasonality:2,lf:[79,91]},
@@ -108,6 +108,5 @@ export const MARKETS:Record<BaseCode,Market[]>={
   {destination:'CPH',name:'Copenhagen',domestic:false,distance:2500,demand:'High',refFare:135,business:5,competition:3,seasonality:5,lf:[76,92]},
   {destination:'VKO',name:'Moscow Vnukovo',domestic:false,distance:2150,demand:'Very High',refFare:120,business:5,competition:5,seasonality:5,lf:[82,95]},
   {destination:'AUH',name:'Abu Dhabi',domestic:false,distance:2650,demand:'Medium',refFare:145,business:10,competition:3,seasonality:3,lf:[71,86]},
-  {destination:'JFK',name:'New York John F. Kennedy',domestic:false,distance:8500,demand:'Medium',refFare:430,business:15,competition:3,seasonality:4,lf:[64,80]}
  ]
 };

@@ -16,12 +16,23 @@ export const EVENT_LIBRARY:Record<string,QuarterEvent>={
 export const ASSESSMENT_EVENT_ORDER=['normal','fuel','tourism','atc','slowdown','competitor','technical','pricewar'];
 
 export function createPracticeEventOrder(){
- const pool=['fuel','tourism','atc','slowdown','competitor','technical','pricewar'];
- for(let i=pool.length-1;i>0;i--){
+ const shockPool=['fuel','tourism','atc','slowdown','competitor','technical','pricewar'];
+ for(let i=shockPool.length-1;i>0;i--){
    const j=Math.floor(Math.random()*(i+1));
-   [pool[i],pool[j]]=[pool[j],pool[i]];
+   [shockPool[i],shockPool[j]]=[shockPool[j],shockPool[i]];
  }
- return ['normal',...pool];
+ const shockCount=3+Math.floor(Math.random()*4); // 3, 4, 5 or 6 shock quarters
+ const chosen=shockPool.slice(0,shockCount);
+
+ // Q1 is always normal. Across Q2-Q8, choose random quarters for the selected shocks.
+ const slots=[1,2,3,4,5,6,7];
+ for(let i=slots.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [slots[i],slots[j]]=[slots[j],slots[i]];
+ }
+ const order=['normal','normal','normal','normal','normal','normal','normal','normal'];
+ chosen.forEach((shock,i)=>{ order[slots[i]+1]=shock; });
+ return order;
 }
 
 export function eventForState(state:GameState){
