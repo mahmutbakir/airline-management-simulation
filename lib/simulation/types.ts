@@ -47,6 +47,18 @@ export type RouteResult = {
   unservedDemand:number;
   rask:number;
   cask:number;
+  expectedLoadFactor?:number;
+  marketDemand?:number;
+  costBreakdown?:{
+    fuel:number;
+    crew:number;
+    airport:number;
+    atc:number;
+    maintenance:number;
+    service:number;
+    allocatedLease:number;
+    allocatedFleetComplexity:number;
+  };
 };
 
 export type QuarterResult = {
@@ -56,6 +68,16 @@ export type QuarterResult = {
   operatingCost:number;
   operatingProfit:number;
   cash:number;
+  costBreakdown?:{
+    fuel:number;
+    crew:number;
+    airport:number;
+    atc:number;
+    maintenance:number;
+    service:number;
+    aircraftLease:number;
+    fleetComplexity:number;
+  };
   passengers:number;
   ask:number;
   loadFactor:number;
