@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {AIRCRAFT,BASES,MARKETS} from '@/lib/simulation/data';
+import {AIRCRAFT,BASES,MARKETS,baseAirportCostStars,fuelEfficiencyPerSeatStars} from '@/lib/simulation/data';
 import {eventForState} from '@/lib/simulation/events';
 import {estimateRouteDemand} from '@/lib/simulation/engine';
 import {KPI_HELP,OPS_HELP} from '@/lib/simulation/pedagogy';
@@ -65,7 +65,7 @@ function OpsCard({group,value}:{group:'scheduleBuffer'|'crewReserve'|'maintenanc
  return <div className="helpbox stack"><p><b>What it means:</b> {x.meaning}</p><p><b>Why select it:</b> {x.why}</p><p><b>Trade-off:</b> {x.trade}</p><p><b>Best suited when:</b> {x.fit}</p><div>{x.effects.map((e:string)=><span className="effect" key={e}>{e}</span>)}</div>{group==='maintenance'&&<p className="muted"><b>Safety note:</b> All approaches assume full compliance with mandatory aviation safety and regulatory maintenance requirements. This choice represents resources devoted to preventive planning and operational reliability, not different safety standards.</p>}</div>
 }
 function CabinSeats(type:string,mode:string,c?:number){
- const preset:any={A220300:[12,120],A320N:[12,150],B738:[12,153],B38M:[12,153],A321N:[16,180],A333:[30,270],B789:[30,270],A359:[32,300],B77W:[40,340]};
+ const preset:any={A220300:[12,120],A320N:[12,150],B738:[12,153],B38M:[12,153],A321N:[16,180],A333:[30,270],B789:[30,270],A359:[30,300],B77W:[36,324]};
  let [bc,y]=preset[type]||[12,150];
  if(mode==='economy'){bc=Math.max(4,bc-4);y+=8}
  if(mode==='premium'){bc+=4;y-=8}
@@ -364,7 +364,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
    <p className="muted">Your base changes market access, airport cost, competition, passenger mix and seasonality. There is no universally best base.</p>
    <div className="baseGrid">{BASES.map(b=><button key={b.code} className={'baseCard '+(state.base===b.code?'selected':'')} onClick={()=>update({base:b.code})}>
     <div className="top"><div><span className="airportCode">{b.code}</span><h3>{b.name}</h3></div>{state.base===b.code&&<span className="selectedMark">Selected</span>}</div>
-    <div className="starRows"><span>Market <b>{stars(b.market)}</b></span><span>International <b>{stars(b.international)}</b></span><span>Business <b>{stars(b.business)}</b></span><span>Airport Cost <b>{stars(b.cost)}</b></span><span>Competition <b>{stars(b.competition)}</b></span></div>
+    <div className="starRows"><span>Market <b>{stars(b.market)}</b></span><span>International <b>{stars(b.international)}</b></span><span>Business <b>{stars(b.business)}</b></span><span>Airport Cost <b>{stars(baseAirportCostStars(b.economics.airportCostIndex))}</b></span><span>Competition <b>{stars(b.competition)}</b></span></div>
     <div className="prosCons"><p><b>Advantages</b><br/>{b.pros.join(' · ')}</p><p><b>Trade-offs</b><br/>{b.cons.join(' · ')}</p></div>
    </button>)}</div>
   </section>}
@@ -392,7 +392,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
       <div><small>Default configuration</small><b>{state.businessModel==='FSC'?a.fsc:a.lcc}</b></div>
       <div><small>Range</small><b>{a.range}</b></div>
       <div><small>Monthly lease</small><b>{money(a.lease)}</b></div>
-      <div><small>Fuel efficiency</small><b>{stars(a.eff)}</b></div>
+      <div><small>Fuel efficiency per seat</small><b>{stars(fuelEfficiencyPerSeatStars(a))}</b></div>
       <div><small>Quarterly commitment</small><b>{money(a.lease*3)}</b></div>
       <div><small>Selected</small><b>{state.setupComplete?tails.length:startupTypeCount}</b></div>
      </div>
@@ -400,7 +400,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
      <div className="aircraftSlider">
       <div className="aircraftSlideViewport">
        {((aircraftSlide[a.id]||0)===0)&&<div className="aircraftSlidePanel">
-         <h4>Cabin & role</h4><p><b>Cabin / interior:</b> {a.interior}</p><p><b>Main role:</b> {a.role}</p>
+         <h4>Cabin & role</h4><p><b>Cabin / interior:</b> {a.interior}</p><p><b>Main role:</b> {a.role}</p><p className="muted"><b>Why this matters:</b> fuel-efficiency stars compare fuel use per seat. A larger aircraft can burn more fuel in total but still be efficient per seat when it is well filled.</p>
        </div>}
        {((aircraftSlide[a.id]||0)===1)&&<div className="aircraftSlidePanel">
          <h4>Where it works well</h4><ul>{a.best.map(x=><li key={x}>{x}</li>)}</ul>
