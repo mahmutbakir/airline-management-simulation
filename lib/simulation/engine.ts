@@ -1,5 +1,5 @@
-import {AIRCRAFT,MARKETS} from './data';
-import {blockHours,tailDailyHours,routeRangeFeasible} from './capacity';
+import {AIRCRAFT,BASES,MARKETS} from './data';
+import {blockHours,tailDailyHours,routeRangeFeasible,HEALTHY_HOURS_DAY} from './capacity';
 import {eventForState} from './events';
 import type {GameState,QuarterResult,RouteDecision,RouteResult} from './types';
 
@@ -14,30 +14,31 @@ const season=(q:number,s:number)=>{
  };
  return map[phase][s]??1;
 };
-const baseCost=(base:string)=>({IST:1.28,SAW:.95,ESB:.84,ADB:.96,AYT:1.06} as Record<string,number>)[base]??1;
+const baseData=(base:string)=>BASES.find(b=>b.code===base);
+const baseCost=(base:string)=>baseData(base)?.economics.airportCostIndex??1;
 const destinationCost=(dest:string)=>({
  LHR:1.45,CDG:1.28,AMS:1.22,FRA:1.18,DUS:1.12,LGW:1.20,DXB:1.18,
  IST:1.28,SAW:.95,AYT:1.06,ADB:.96,ESB:.84,JFK:1.35,NRT:1.30,BKK:1.05,VKO:.95,AUH:1.10
 } as Record<string,number>)[dest]??1;
-const lccBaseFit=(base:string)=>({IST:.91,SAW:1.08,ESB:.99,ADB:1.01,AYT:1.07} as Record<string,number>)[base]??1;
-const fscConnectPotential=(base:string)=>({IST:1.08,SAW:.96,ESB:1.03,ADB:1.00,AYT:.94} as Record<string,number>)[base]??1;
+const lccBaseFit=(base:string)=>baseData(base)?.economics.lccFit??1;
+const fscConnectPotential=(base:string)=>baseData(base)?.economics.fscConnectivityFit??1;
 
-const aircraftEconomics:Record<string,{fuel:number;crew:number;airport:number;maint:number}>={
- A220300:{fuel:1.98,crew:.96,airport:.88,maint:.94},
- A320N:{fuel:2.28,crew:1.00,airport:1.00,maint:1.00},
- B738:{fuel:2.65,crew:1.00,airport:.99,maint:1.04},
- B38M:{fuel:2.32,crew:1.00,airport:1.01,maint:1.02},
- A321N:{fuel:2.62,crew:1.06,airport:1.13,maint:1.08},
- A333:{fuel:5.65,crew:1.65,airport:1.70,maint:1.45},
- B789:{fuel:4.95,crew:1.58,airport:1.62,maint:1.38},
- A359:{fuel:5.05,crew:1.60,airport:1.68,maint:1.36},
- B77W:{fuel:6.65,crew:1.75,airport:1.90,maint:1.58}
+const aircraftEconomics:Record<string,{crew:number;airport:number;maint:number}>={
+ A220300:{crew:.96,airport:.88,maint:.94},
+ A320N:{crew:1.00,airport:1.00,maint:1.00},
+ B738:{crew:1.00,airport:.99,maint:1.04},
+ B38M:{crew:1.00,airport:1.01,maint:1.02},
+ A321N:{crew:1.06,airport:1.13,maint:1.08},
+ A333:{crew:1.65,airport:1.70,maint:1.45},
+ B789:{crew:1.58,airport:1.62,maint:1.38},
+ A359:{crew:1.60,airport:1.68,maint:1.36},
+ B77W:{crew:1.75,airport:1.90,maint:1.58}
 };
 
 function aircraftSeats(state:GameState,r:RouteDecision){
  const tail=state.tails.find(t=>t.reg===r.tail); const a=AIRCRAFT.find(x=>x.id===tail?.type)!;
  if(state.businessModel==='LCC')return {c:0,y:Number(a.lcc.split(' ')[0]),total:Number(a.lcc.split(' ')[0])};
- const preset:Record<string,[number,number]>={A220300:[12,120],A320N:[12,150],B738:[12,153],B38M:[12,153],A321N:[16,180],A333:[30,270],B789:[30,270],A359:[32,300],B77W:[40,340]};
+ const preset:Record<string,[number,number]>={A220300:[12,120],A320N:[12,150],B738:[12,153],B38M:[12,153],A321N:[16,180],A333:[30,270],B789:[30,270],A359:[30,300],B77W:[36,324]};
  let [c,y]=preset[a.id];
  if(r.cabinMode==='economy'){c=Math.max(4,c-4);y+=8}
  if(r.cabinMode==='premium'){c+=4;y-=8}
@@ -129,9 +130,10 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
 function routeCost(state:GameState,r:RouteDecision,market:any,event:any,passengers:number){
  const tail=state.tails.find(t=>t.reg===r.tail)!;
  const econ=aircraftEconomics[tail.type]||aircraftEconomics.A320N;
+ const ac=AIRCRAFT.find(a=>a.id===tail.type)||AIRCRAFT.find(a=>a.id==='A320N')!;
  const bh=blockHours(state.base!,r.destination,state,r);
  const flights=r.frequency*13;
- const fuel=econ.fuel*900*event.fuel*bh*flights;
+ const fuel=ac.fuelIndex*900*event.fuel*bh*flights;
  const crew=(470*bh+245)*econ.crew*flights*(state.operations.crewReserve==='Lean'?.96:state.operations.crewReserve==='High'?1.07:1);
  const airport=(610+market.distance*.20)*econ.airport*flights*((baseCost(state.base!)+destinationCost(r.destination))/2);
  const atc=(145+market.distance*.19)*flights*(r.domestic?.82:1.08);
@@ -206,13 +208,13 @@ export function calculateQuarter(input:GameState):QuarterResult{
  if(cash<0&&state.emergencyFinancingCount<1){cash+=10_000_000;emergency=true}
  const lf=capacity?100*pax/capacity:0; const cask=ask?operatingCost/ask:0; const rask=ask?revenue/ask:0;
  const util=state.tails.filter(t=>t.availableQuarter<=state.quarter&&!t.returnQuarter).map(t=>tailDailyHours(state,t.reg)); const avgUtil=util.length?util.reduce((a,b)=>a+b,0)/util.length:0;
- let otp=88+event.otp+(state.operations.scheduleBuffer==='High'?3:state.operations.scheduleBuffer==='Lean'?-3:0)+(state.operations.crewReserve==='High'?1:0); otp-=Math.max(0,avgUtil-12)*3; otp=clamp(otp,55,96);
+ let otp=88+event.otp+(state.operations.scheduleBuffer==='High'?3:state.operations.scheduleBuffer==='Lean'?-3:0)+(state.operations.crewReserve==='High'?1:0); otp-=Math.max(0,avgUtil-(HEALTHY_HOURS_DAY-.5))*3; otp=clamp(otp,55,96);
  let cancel=.7+event.cancel+(state.operations.crewReserve==='Lean'?1:state.operations.crewReserve==='High'?-.3:0)+(state.operations.scheduleBuffer==='Lean'?.5:state.operations.scheduleBuffer==='High'?-.2:0);cancel=clamp(cancel,.2,15);
  const customer=clamp(60+(otp-75)*.75-cancel*1.4+(state.businessModel==='FSC'?(active.some(r=>r.serviceLevel==='Premium')?4:1):0),35,96);
  const brand=clamp(state.brandScore+(customer-70)*.08+(otp-82)*.04,25,92);
  let strategic=70;
- if(state.businessModel==='LCC'){strategic+=state.base==='SAW'?12:state.base==='AYT'?9:state.base==='IST'?-10:state.base==='ADB'?3:1; strategic+=cask<.075?6:-2; strategic+=avgUtil>9.5&&avgUtil<13?5:0}
- else{strategic+=state.base==='IST'?8:state.base==='ESB'?5:state.base==='ADB'?2:state.base==='SAW'?-2:-4; strategic+=(conn-50)*.16; strategic+=rask>cask?5:-4}
+ if(state.businessModel==='LCC'){strategic+=(baseData(state.base!)?.economics.lccStrategicBonus??0); strategic+=cask<.075?6:-2; strategic+=avgUtil>9.5&&avgUtil<13?5:0}
+ else{strategic+=(baseData(state.base!)?.economics.fscStrategicBonus??0); strategic+=(conn-50)*.16; strategic+=rask>cask?5:-4}
  strategic=clamp(strategic,30,98);
  const profitableRoutes=routeResults.filter(r=>r.operatingResult>0).length/Math.max(1,routeResults.length);
  const financial=clamp(55+(operatingProfit/Math.max(1,revenue))*90+(rask-cask)*450+(cash>20_000_000?8:0)-(emergency?18:0),0,100);

@@ -22,7 +22,10 @@ export function routeRangeFeasible(state:GameState,reg:string,destination:string
 }
 export function blockHours(base:BaseCode,destination:string,state:GameState,route?:RouteDecision){
  const m=MARKETS[base].find(x=>x.destination===destination); if(!m)return 0;
- const airborne=.55+m.distance/760;
+ const tail=route?.tail?state.tails.find(t=>t.reg===route.tail):undefined;
+ const ac=tail?AIRCRAFT.find(a=>a.id===tail.type):undefined;
+ const equivalentSpeed=ac?.cruiseClass==='widebody'?820:760;
+ const airborne=.55+m.distance/equivalentSpeed;
  return airborne+turnaroundMinutes(state,route)/60;
 }
 export function tailDailyHours(state:GameState,reg:string,excludeDest?:string){
