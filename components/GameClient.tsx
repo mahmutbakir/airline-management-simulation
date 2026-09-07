@@ -166,32 +166,65 @@ function SectionPager({page,setPage}:{page:GamePageKey;setPage:(p:GamePageKey)=>
 }
 
 
-function SeatDots({count,className,rows}:{count:number;className:string;rows:number}){
- return <div className={`seatZoneGrid ${className}`} style={{gridTemplateRows:`repeat(${rows}, 10px)`}}>
-  {Array.from({length:count}).map((_,i)=><span className="compactSeat" key={i}></span>)}
+type CabinLayout={economy:number[];business:number[];label:string};
+function cabinLayout(type:string):CabinLayout{
+ const layouts:Record<string,CabinLayout>={
+  A220300:{economy:[2,3],business:[2,2],label:'2 + 3 · single aisle'},
+  A320N:{economy:[3,3],business:[2,2],label:'3 + 3 · single aisle'},
+  B738:{economy:[3,3],business:[2,2],label:'3 + 3 · single aisle'},
+  B38M:{economy:[3,3],business:[2,2],label:'3 + 3 · single aisle'},
+  A321N:{economy:[3,3],business:[2,2],label:'3 + 3 · single aisle'},
+  A333:{economy:[2,4,2],business:[1,2,1],label:'2 + 4 + 2 · twin aisle'},
+  B789:{economy:[3,3,3],business:[1,2,1],label:'3 + 3 + 3 · twin aisle'},
+  A359:{economy:[3,3,3],business:[1,2,1],label:'3 + 3 + 3 · twin aisle'},
+  B77W:{economy:[3,4,3],business:[1,2,1],label:'3 + 4 + 3 · twin aisle'}
+ };
+ return layouts[type]||layouts.A320N;
+}
+function VisualSeatRow({layout,kind}:{layout:number[];kind:'business'|'economy'}){
+ return <div className={`visualSeatRow ${kind}`}>
+  {layout.map((group,gi)=><div className="visualSeatGroup" key={gi}>
+   {Array.from({length:group}).map((_,si)=><span className="visualSeat" key={si}></span>)}
+  </div>)}
+ </div>
+}
+function CabinSection({kind,count,layout,maxRows}:{kind:'business'|'economy';count:number;layout:number[];maxRows:number}){
+ if(count<=0)return null;
+ const seatsPerRow=layout.reduce((a,b)=>a+b,0);
+ const realRows=Math.ceil(count/seatsPerRow);
+ const shownRows=Math.max(3,Math.min(maxRows,Math.round(Math.sqrt(realRows)*2.2)));
+ return <div className={`scaledCabinSection ${kind}`}>
+  <div className="cabinSectionLabel"><b>{kind==='business'?'C':'Y'}</b><span>{count} seats</span></div>
+  <div className="scaledSeatRows" aria-label={`${count} ${kind} seats; scaled teaching layout`}>
+   {Array.from({length:shownRows}).map((_,i)=><VisualSeatRow key={i} layout={layout} kind={kind}/>)}
+  </div>
  </div>
 }
 function SeatMap({state,route}:{state:GameState;route:RouteDecision}){
  const tail=state.tails.find(t=>t.reg===route.tail); if(!tail)return null;
  const a=AIRCRAFT.find(x=>x.id===tail.type); if(!a)return null;
+ const layout=cabinLayout(tail.type);
  let c=0,y=0;
  if(state.businessModel==='LCC')y=Number(a.lcc.split(' ')[0]);
  else{const cs=CabinSeats(tail.type,route.cabinMode||'balanced',route.customC);c=cs.c;y=cs.y}
+ const widebody=a.category==='widebody';
  return <div className="seatMapCard compactHorizontal">
    <div className="seatMapHead">
     <div><span className="eyebrow">CABIN VISUALISATION</span><h4>{tail.reg} · {a.name}</h4><p className="muted">{state.businessModel==='LCC'?`${y} Economy seats`:`${c} Business Class (C) + ${y} Economy Class (Y) seats`}</p></div>
     <div className="seatLegend">{state.businessModel==='FSC'&&<span><i className="seatLegendDot business"></i>Business Class (C)</span>}<span><i className="seatLegendDot economy"></i>Economy Class (Y)</span></div>
    </div>
-   <div className="horizontalAircraft">
-    <div className="nose">✈</div>
-    {c>0&&<div className="seatZone businessZone"><b>C</b><SeatDots count={c} className="businessDots" rows={4}/></div>}
-    <div className="seatZone economyZone"><b>Y</b><SeatDots count={y} className="economyDots" rows={6}/></div>
-    <div className="tailMark"></div>
+   <div className={`aircraftTeachingMap ${widebody?'widebody':'narrowbody'}`}>
+    <div className="aircraftNose"><span>✈</span></div>
+    <div className="cabinInterior">
+     {c>0&&<CabinSection kind="business" count={c} layout={layout.business} maxRows={widebody?5:4}/>}
+     <CabinSection kind="economy" count={y} layout={layout.economy} maxRows={widebody?11:10}/>
+    </div>
+    <div className="aircraftTail"><span></span></div>
    </div>
-   <div className="seatMapNote"><b>Teaching visual:</b> exact simulation seat count and cabin mix; simplified aircraft shape.</div>
+   <div className="layoutDescriptor"><b>Typical teaching layout:</b> {state.businessModel==='FSC'&&c>0?`${widebody?'1 + 2 + 1':'2 + 2'} Business · `:''}{layout.label}</div>
+   <div className="seatMapNote"><b>Teaching visual:</b> cabin capacity and class mix are exact simulation values. Seat layout is simplified and scaled for learning.</div>
  </div>
 }
-
 
 function premiumForecast(state:GameState,r:RouteDecision,m:any){
  if(state.businessModel!=='FSC')return null;
