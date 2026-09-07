@@ -407,3 +407,150 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
  .aircraftTeachingMap.narrowbody{grid-template-columns:34px minmax(500px,1fr) 24px}
  .layoutDescriptor{font-size:.74rem}
 }
+
+
+/* v10.8.1 mobile cabin containment fix
+   Prevent the cabin teaching map from increasing the width of the whole route card. */
+.seatMapCard,
+.compactHorizontal,
+.aircraftTeachingMap,
+.cabinInterior,
+.scaledCabinSection,
+.scaledSeatRows{
+  min-width:0;
+  max-width:100%;
+  box-sizing:border-box;
+}
+.seatMapCard{
+  width:100%;
+  overflow:hidden;
+}
+.aircraftTeachingMap{
+  width:100%;
+  overflow:hidden;
+}
+.seatMapHead>div{
+  min-width:0;
+}
+.seatMapHead h4,
+.seatMapHead p{
+  overflow-wrap:anywhere;
+}
+.layoutDescriptor,
+.seatMapNote{
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+
+/* Keep controls below the cabin map inside their route card as well. */
+.routeCard,
+.routeCard *,
+.networkCard,
+.networkCard *{
+  box-sizing:border-box;
+}
+
+@media(max-width:650px){
+  .seatMapCard{
+    padding:11px 10px;
+  }
+  .seatMapHead{
+    display:block;
+    margin-bottom:9px;
+  }
+  .seatLegend{
+    margin-top:8px;
+    gap:10px;
+    font-size:.76rem;
+  }
+
+  /* IMPORTANT: remove the old 500/620px intrinsic minimum that caused
+     the entire Network Planning page to become horizontally scrollable. */
+  .aircraftTeachingMap,
+  .aircraftTeachingMap.narrowbody{
+    grid-template-columns:28px minmax(0,1fr) 18px;
+    width:100%;
+    max-width:100%;
+    min-width:0;
+    min-height:0;
+    border-radius:28px;
+    overflow:hidden;
+  }
+
+  .aircraftNose span{
+    font-size:1rem;
+  }
+  .aircraftTail span{
+    width:10px;
+  }
+
+  /* On phones, C and Y are stacked inside the fuselage.
+     This preserves the cabin mix without requiring horizontal scrolling. */
+  .cabinInterior{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:center;
+    gap:6px;
+    width:100%;
+    min-width:0;
+    padding:9px 2px;
+  }
+  .scaledCabinSection{
+    width:100%;
+    min-width:0;
+    padding:7px 6px;
+    gap:5px;
+  }
+  .scaledCabinSection.business,
+  .scaledCabinSection.economy{
+    flex:0 1 auto;
+  }
+  .cabinSectionLabel{
+    min-width:42px;
+    flex:0 0 42px;
+  }
+  .cabinSectionLabel span{
+    font-size:.58rem;
+  }
+  .scaledSeatRows{
+    justify-content:flex-start;
+    gap:2px;
+    overflow:hidden;
+    flex:1 1 auto;
+  }
+  .visualSeatRow{
+    gap:3px;
+    padding:0 1px;
+    flex:0 1 auto;
+  }
+  .visualSeatRow .visualSeatGroup+.visualSeatGroup,
+  .aircraftTeachingMap.widebody .visualSeatRow .visualSeatGroup+.visualSeatGroup{
+    margin-top:3px;
+  }
+  .visualSeatGroup{
+    gap:1px;
+  }
+  .visualSeat{
+    width:6px;
+    height:6px;
+    border-radius:2px;
+  }
+  .visualSeatRow.business .visualSeat{
+    width:8px;
+    height:8px;
+    border-radius:3px;
+  }
+  .layoutDescriptor{
+    margin-top:7px;
+    padding:0 2px;
+    font-size:.69rem;
+    line-height:1.35;
+  }
+  .seatMapNote{
+    margin-top:4px;
+    padding:0 2px;
+    font-size:.69rem;
+    line-height:1.35;
+  }
+}
