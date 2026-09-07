@@ -554,3 +554,114 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
     line-height:1.35;
   }
 }
+
+
+/* v10.9 UX architecture + progressive disclosure */
+html{scroll-behavior:smooth}
+body{
+ font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+.btn,.dangerButton,.squareBtn,.modelChoice,.baseCard,.marketCard,.aircraftCard,.input,.controlBlock,.routeEditorSection,.forecastDetails{
+ transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,opacity .18s ease;
+}
+.btn:not(:disabled):hover,.modelChoice:not(:disabled):hover,.baseCard:not(:disabled):hover,.aircraftCard:hover{transform:translateY(-1px)}
+.pagePanel{animation:pageFade .18s ease}
+@keyframes pageFade{from{opacity:.35;transform:translateY(3px)}to{opacity:1;transform:none}}
+
+/* Stronger hierarchy: primary section > secondary panel > inline help */
+.card{box-shadow:0 2px 10px rgba(31,53,77,.045)}
+.routeEditorSection,.forecastDetails{background:#f8fafc;border:1px solid #dfe6ee;border-radius:12px}
+.helpbox,.notice.compact{box-shadow:none}
+
+/* Route editor accordion */
+.routeEditorProgressive{display:flex;flex-direction:column;gap:10px}
+.routeEditorSection{overflow:hidden}
+.routeEditorSection>summary{
+ list-style:none;cursor:pointer;display:grid;
+ grid-template-columns:28px auto 1fr;align-items:center;gap:8px;
+ padding:12px 13px;background:#f7f9fc;
+}
+.routeEditorSection>summary::-webkit-details-marker{display:none}
+.routeEditorSection>summary>span{
+ width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;
+ background:#e5eef8;color:#245b8e;font-weight:800;font-size:.75rem;
+}
+.routeEditorSection>summary>b{font-size:.93rem}
+.routeEditorSection>summary>small{color:var(--muted);font-size:.78rem}
+.routeEditorSection[open]>summary{background:#eef5fb;border-bottom:1px solid #dfe6ee}
+.routeEditorSectionBody{display:flex;flex-direction:column;gap:12px;padding:13px}
+
+/* Simple three-metric forecast first, detail second */
+.forecastSummary{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px
+}
+.forecastSummary>div{
+ background:#eef5fb;border:1px solid #d6e3ef;border-radius:11px;padding:11px;min-width:0
+}
+.forecastSummary small,.forecastSummary span{display:block;color:var(--muted);font-size:.75rem}
+.forecastSummary strong{display:block;margin:4px 0;font-size:1.08rem}
+.forecastDetails{margin-top:8px}
+.forecastDetails>summary{cursor:pointer;font-weight:750;padding:10px 12px;color:#2c5e8b}
+.forecastDetails[open]>summary{border-bottom:1px solid #dfe6ee}
+.demandPreview.detailed{padding:10px;margin:0;background:transparent;border:0}
+
+/* Modal and toast replace native browser dialogs */
+.modalBackdrop{
+ position:fixed;inset:0;z-index:1000;background:rgba(18,31,44,.42);
+ display:flex;align-items:center;justify-content:center;padding:18px;
+ animation:modalFade .15s ease;
+}
+.appModal{
+ width:min(460px,100%);background:#fff;border:1px solid #d5dde6;border-radius:16px;
+ padding:18px;box-shadow:0 18px 60px rgba(13,28,43,.24);
+}
+.appModal h3{margin:0 0 7px}.appModal p{color:var(--muted);line-height:1.5}
+.modalActions{display:flex;justify-content:flex-end;gap:9px;margin-top:16px}
+@keyframes modalFade{from{opacity:0}to{opacity:1}}
+.appToast{
+ position:fixed;z-index:1100;right:18px;bottom:18px;
+ background:#173e61;color:#fff;padding:10px 14px;border-radius:10px;
+ box-shadow:0 8px 28px rgba(0,0,0,.18);font-size:.86rem;font-weight:650;
+ animation:toastIn .18s ease;
+}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Save feedback */
+.saveBadge.saving::before{
+ content:"";display:inline-block;width:10px;height:10px;margin-right:6px;
+ border:2px solid currentColor;border-right-color:transparent;border-radius:50%;
+ vertical-align:-1px;animation:saveSpin .7s linear infinite
+}
+.saveBadge.saved{background:#edf8f2;border-color:#c6e3d2;color:#216846;animation:savedPulse .35s ease}
+@keyframes saveSpin{to{transform:rotate(360deg)}}
+@keyframes savedPulse{50%{transform:scale(1.03)}}
+
+/* Navigation: tabs are primary on desktop; linear pager is primary on mobile */
+@media(min-width:801px){.sectionPager{display:none!important}}
+@media(max-width:800px){
+ .gamePageNav{display:none!important}
+ .sectionPager{display:flex!important}
+}
+
+/* Tablet: retain useful density instead of immediately becoming one long column */
+@media(min-width:501px) and (max-width:800px){
+ .marketFacts,.aircraftFacts,.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .forecastSummary{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Touch targets */
+@media(max-width:800px){
+ .squareBtn,.gamePageNav button,.sectionPager .btn{min-height:44px;min-width:44px}
+ .btn,.dangerButton{min-height:44px}
+}
+@media(max-width:600px){
+ .forecastSummary{grid-template-columns:1fr}
+ .routeEditorSection>summary{grid-template-columns:28px 1fr}
+ .routeEditorSection>summary>small{grid-column:2}
+ .modalActions{flex-direction:column-reverse}
+ .modalActions .btn,.modalActions .dangerButton{width:100%}
+ .appToast{left:12px;right:12px;bottom:12px;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
