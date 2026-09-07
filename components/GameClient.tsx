@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useMemo,useRef,useState} from 'react';
-import {AIRCRAFT,BASES,MARKETS,baseAirportCostStars,fuelEfficiencyPerSeatStars} from '@/lib/simulation/data';
+import {AIRCRAFT,BASES,MARKETS} from '@/lib/simulation/data';
 import {eventForState} from '@/lib/simulation/events';
 import {estimateRouteDemand} from '@/lib/simulation/engine';
 import {KPI_HELP,OPS_HELP} from '@/lib/simulation/pedagogy';
@@ -10,6 +10,22 @@ import type {BusinessModel,GameMode,GameState,QuarterResult,RouteDecision,Tail} 
 import {initialGameState} from '@/lib/simulation/types';
 
 const stars=(n:number)=>'★'.repeat(n)+'☆'.repeat(5-n);
+const baseAirportCostStars=(index:number)=>{
+ if(index>=1.20)return 5;
+ if(index>=1.03)return 4;
+ if(index>=.93)return 3;
+ if(index>=.86)return 2;
+ return 1;
+};
+const fuelEfficiencyPerSeatStars=(a:(typeof AIRCRAFT)[number])=>{
+ const seats=Number(a.lcc.split(' ')[0]);
+ const index=a.fuelIndex/seats;
+ if(index<=.0125)return 5;
+ if(index<=.0142)return 4;
+ if(index<=.0158)return 3;
+ if(index<=.0170)return 2;
+ return 1;
+};
 const money=(n:number)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
 const pct=(n:number,d=1)=>`${n.toFixed(d)}%`;
 const cent=(n:number)=>`${(n*100).toFixed(2)} €c`;
