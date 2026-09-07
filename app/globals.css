@@ -295,3 +295,115 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
 .raskBar{background:#5f8f6f}.directCaskBar{background:#d5a84b}.totalCaskBar{background:#b8665b}
 .unitEconomicsMessage{margin:3px 0 0;padding-top:8px;border-top:1px solid #e1e6eb;font-size:.84rem;color:var(--muted)}
 @media(max-width:650px){.unitBarRow{grid-template-columns:82px 1fr 62px}}
+
+
+/* v10.8 aircraft-specific scaled cabin visualisation */
+.aircraftTeachingMap{
+ display:grid;
+ grid-template-columns:54px minmax(0,1fr) 38px;
+ align-items:stretch;
+ width:100%;
+ max-width:1180px;
+ margin:4px auto 0;
+ min-height:150px;
+ background:#fff;
+ border:2px solid #c9d2dd;
+ border-radius:74px 62px 62px 74px;
+ overflow:hidden;
+ box-shadow:inset 0 0 0 5px #f8fafc;
+}
+.aircraftTeachingMap.narrowbody{max-width:940px;min-height:132px}
+.aircraftNose,.aircraftTail{display:flex;align-items:center;justify-content:center;position:relative}
+.aircraftNose span{font-size:1.4rem;color:#66778a;transform:rotate(0deg)}
+.aircraftTail span{height:62%;width:18px;border-right:3px solid #c9d2dd;border-radius:50%}
+.cabinInterior{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+ min-width:0;
+ padding:14px 4px;
+}
+.scaledCabinSection{
+ display:flex;
+ align-items:center;
+ gap:9px;
+ border-radius:14px;
+ padding:10px 12px;
+ min-width:0;
+}
+.scaledCabinSection.business{background:#fff7e5;flex:0 1 auto}
+.scaledCabinSection.economy{background:#eef6fd;flex:1 1 auto}
+.cabinSectionLabel{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ min-width:38px;
+ color:#5d6b7d;
+ font-size:.72rem;
+ white-space:nowrap;
+}
+.cabinSectionLabel b{font-size:.8rem;color:#365775}
+.cabinSectionLabel span{font-size:.64rem;margin-top:2px}
+.scaledSeatRows{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:5px;
+ flex:1;
+ min-width:0;
+}
+.visualSeatRow{
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+ gap:5px;
+ padding:1px 3px;
+}
+.visualSeatGroup{
+ display:flex;
+ flex-direction:column;
+ gap:2px;
+ position:relative;
+}
+.visualSeatRow .visualSeatGroup+.visualSeatGroup{margin-top:6px}
+.visualSeat{
+ display:block;
+ width:10px;
+ height:10px;
+ border-radius:3px;
+ border:1px solid rgba(0,0,0,.12);
+ box-shadow:inset 0 -1px 0 rgba(0,0,0,.07);
+}
+.visualSeatRow.economy .visualSeat{background:#7fa9d6}
+.visualSeatRow.business .visualSeat{
+ width:13px;
+ height:13px;
+ border-radius:4px;
+ background:#d8b15a;
+}
+.aircraftTeachingMap.widebody .visualSeatRow{gap:4px}
+.aircraftTeachingMap.widebody .visualSeatRow .visualSeatGroup+.visualSeatGroup{margin-top:5px}
+.layoutDescriptor{
+ margin:9px auto 0;
+ text-align:center;
+ font-size:.79rem;
+ color:#667487;
+}
+.seatMapNote{margin-top:5px}
+@media(max-width:900px){
+ .aircraftTeachingMap{grid-template-columns:40px minmax(0,1fr) 28px;border-radius:34px;min-height:130px}
+ .cabinInterior{gap:7px;padding:10px 1px}
+ .scaledCabinSection{padding:8px 7px;gap:5px}
+ .cabinSectionLabel{min-width:28px}
+ .scaledSeatRows{gap:3px;overflow:hidden}
+ .visualSeat{width:8px;height:8px}
+ .visualSeatRow.business .visualSeat{width:10px;height:10px}
+}
+@media(max-width:650px){
+ .seatMapHead{gap:8px}
+ .aircraftTeachingMap{overflow-x:auto;grid-template-columns:34px minmax(620px,1fr) 24px}
+ .aircraftTeachingMap.narrowbody{grid-template-columns:34px minmax(500px,1fr) 24px}
+ .layoutDescriptor{font-size:.74rem}
+}
