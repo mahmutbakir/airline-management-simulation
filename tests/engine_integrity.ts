@@ -1,3 +1,4 @@
+import {AIRCRAFT,BASES} from '../lib/simulation/data';
 import {calculateQuarter} from '../lib/simulation/engine';
 import {nextRegistration} from '../lib/simulation/registrations';
 import {maxAdditionalFrequency} from '../lib/simulation/capacity';
@@ -10,3 +11,18 @@ const rr=out.routeResults[0];ok(rr.capacity===154*7*13,'20C custom A320neo must 
 ok(maxAdditionalFrequency(state,r1,'ADB',0)>=3,'partially used tail should retain usable frequency on another route');
 const crisis=structuredClone(state);crisis.businessModel='LCC';crisis.cash=-9_500_000;crisis.routes={};crisis.tails=[];const cr=calculateQuarter(crisis);ok(cr.emergencyFinancingUsed===true,'first liquidity crisis must trigger emergency financing');ok(cr.cash>=0,'emergency financing should restore positive cash in this test');
 console.log('engine_integrity: PASS');
+
+
+// v10.5 master-data integrity
+for (const a of AIRCRAFT as any[]) {
+  const lccSeats=Number(String(a.lcc).split(' ')[0]);
+  const match=String(a.fsc).match(/(\d+)C\s*\+\s*(\d+)Y/);
+  ok(!!match,`FSC configuration must parse for ${a.id}`);
+  const c=Number(match![1]), y=Number(match![2]);
+  ok(c*2+y<=lccSeats,`FSC cabin-space rule must hold for ${a.id}`);
+  ok(a.rangeKm>0&&a.lease>0&&a.fuelIndex>0,`aircraft master data must be positive for ${a.id}`);
+}
+for (const b of BASES as any[]) {
+  ok(!!b.economics,`base economics must exist for ${b.code}`);
+  ok(b.economics.airportCostIndex>0,`airport cost index must be positive for ${b.code}`);
+}
