@@ -342,9 +342,9 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
   }
   if(next.cabinMode==='custom'){
    const tail=state.tails.find(t=>t.reg===next.tail);
-   if(tail){const base=CabinSeats(tail.type,'balanced');const space=base.space;
-    if(patch.customY!==undefined){const y=Math.max(0,Math.min(space,Math.round(Number(patch.customY)||0)));const c=Math.max(0,Math.floor((space-y)/2));next.customC=c;next.customY=space-2*c}
-    else{const cs=CabinSeats(tail.type,'custom',next.customC??base.c);next.customC=cs.c;next.customY=cs.y}
+   if(tail){const base=cabinSeatsFor(tail.type,'FSC','balanced');const space=base.space;
+    if(patch.customY!==undefined){const y=Math.max(0,Math.min(space,Math.round(Number(patch.customY)||0)));const c=Math.max(0,Math.floor((space-y)/BUSINESS_SEAT_SPACE_EQUIV));next.customC=c;next.customY=space-BUSINESS_SEAT_SPACE_EQUIV*c}
+    else{const cs=cabinSeatsFor(tail.type,'FSC','custom',next.customC??base.c);next.customC=cs.c;next.customY=cs.y}
    }
   }
   update({routes:{...state.routes,[dest]:next}})
