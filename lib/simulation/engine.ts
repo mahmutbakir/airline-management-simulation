@@ -127,6 +127,55 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
  };
 }
 
+
+export function estimateRouteCommercials(state:GameState,r:RouteDecision,market:any,event=eventForState(state)){
+ const estimate=estimateRouteDemand(state,r,market,event);
+ const demand=estimate.demand;
+ const seats=aircraftSeats(state,r);
+ const flights=r.frequency*13;
+ const capacity=seats.total*flights;
+ let businessPassengers=0,economyPassengers=0,ticketRevenue=0,ancillaryRevenue=0;
+
+ if(state.businessModel==='FSC'){
+   const premiumMarket=clamp(.10+market.business/180,.10,.38);
+   const businessFare=r.businessFare||market.refFare*3;
+   const cFareEffect=clamp(Math.pow(businessFare/(market.refFare*3),-1.05),.55,1.50);
+   const servicePremiumEffect=r.serviceLevel==='Premium'?1.08:r.serviceLevel==='Basic'?0.93:1;
+   const businessDemand=demand*premiumMarket*cFareEffect*servicePremiumEffect;
+   businessPassengers=Math.min(seats.c*flights,businessDemand);
+
+   const economyBase=Math.max(0,demand*(1-premiumMarket));
+   const yFareRatio=clamp(r.economyFare/market.refFare,.50,1.80);
+   const yFareEffect=clamp(Math.pow(yFareRatio,-(.9+market.competition*.06)),.62,1.45);
+   economyPassengers=Math.min(seats.y*flights,economyBase*yFareEffect);
+   ticketRevenue=businessPassengers*businessFare+economyPassengers*r.economyFare;
+ }else{
+   economyPassengers=Math.min(capacity,demand);
+   const anc=ancillaryProfile(r);
+   const intlLeisureBonus=!r.domestic&&market.business<=15?1.18:1;
+   ticketRevenue=economyPassengers*r.economyFare;
+   ancillaryRevenue=economyPassengers*anc.perPassenger*intlLeisureBonus;
+ }
+
+ const passengers=businessPassengers+economyPassengers;
+ const totalRevenue=ticketRevenue+ancillaryRevenue;
+ const expectedLf=capacity?clamp(100*passengers/capacity,0,100):0;
+ const rpk=passengers*market.distance;
+ const yieldValue=rpk>0?ticketRevenue/rpk:0;
+ return {
+   ...estimate,
+   passengers,
+   businessPassengers,
+   economyPassengers,
+   capacity,
+   expectedLf,
+   ticketRevenue,
+   ancillaryRevenue,
+   totalRevenue,
+   yield:yieldValue
+ };
+}
+
 function routeCost(state:GameState,r:RouteDecision,market:any,event:any,passengers:number){
  const tail=state.tails.find(t=>t.reg===r.tail)!;
  const econ=aircraftEconomics[tail.type]||aircraftEconomics.A320N;
@@ -148,43 +197,25 @@ export function calculateQuarter(input:GameState):QuarterResult{
  const state=structuredClone(input); if(!state.base||!state.businessModel)throw new Error('Game setup is incomplete');
  const event=eventForState(state); const active=Object.values(state.routes).filter(r=>r.status==='active');
  const conn=connectivity(state); const routeResults:RouteResult[]=[];
- let revenue=0,direct=0,ask=0,pax=0,capacity=0;
+ let revenue=0,passengerRevenue=0,direct=0,ask=0,rpk=0,pax=0,capacity=0;
  const costTotals={fuel:0,crew:0,airport:0,atc:0,maintenance:0,service:0};
 
  for(const r of active){
   const m=MARKETS[state.base].find(x=>x.destination===r.destination); if(!m)continue;
   if(!routeRangeFeasible(state,r.tail,r.destination))throw new Error(`${r.tail} does not have enough range for ${state.base}–${r.destination}.`);
   const seats=aircraftSeats(state,r); const flights=r.frequency*13; const cap=seats.total*flights;
-  const estimate=estimateRouteDemand(state,r,m,event); const demand=estimate.demand;
-  let cPax=0,yPax=0,cLf=undefined as number|undefined,yLf=undefined as number|undefined; let rev=0;
-
-  if(state.businessModel==='FSC'){
-    const premiumMarket=clamp(.10+m.business/180,.10,.38);
-    const cFare=r.businessFare||m.refFare*3;
-    const cFareEffect=clamp(Math.pow(cFare/(m.refFare*3),-1.05),.55,1.50);
-    const servicePremiumEffect=r.serviceLevel==='Premium'?1.08:r.serviceLevel==='Basic'?0.93:1;
-    const businessDemand=demand*premiumMarket*cFareEffect*servicePremiumEffect;
-    cPax=Math.min(seats.c*flights,businessDemand);
-    const economyBase=Math.max(0,demand*(1-premiumMarket));
-    const yFareRatio=clamp(r.economyFare/m.refFare,.50,1.80);
-    const yFareEffect=clamp(Math.pow(yFareRatio,-(.9+m.competition*.06)),.62,1.45);
-    yPax=Math.min(seats.y*flights,economyBase*yFareEffect);
-    cLf=seats.c?100*cPax/(seats.c*flights):0;
-    yLf=seats.y?100*yPax/(seats.y*flights):0;
-    rev=cPax*cFare+yPax*r.economyFare;
-  }else{
-    yPax=Math.min(cap,demand);
-    const anc=ancillaryProfile(r);
-    const intlLeisureBonus=!r.domestic&&m.business<=15?1.18:1;
-    rev=yPax*(r.economyFare+anc.perPassenger*intlLeisureBonus);
-  }
-
+  const estimate=estimateRouteCommercials(state,r,m,event); const demand=estimate.demand;
+  const cPax=estimate.businessPassengers, yPax=estimate.economyPassengers;
+  const cLf=state.businessModel==='FSC'&&seats.c?100*cPax/(seats.c*flights):undefined;
+  const yLf=seats.y?100*yPax/(seats.y*flights):undefined;
+  const rev=estimate.totalRevenue;
+  const ticketRevenue=estimate.ticketRevenue;
   const passengers=cPax+yPax; const lf=cap?100*passengers/cap:0;
   const cb=routeCost(state,r,m,event,passengers); const cost=cb.total;
   costTotals.fuel+=cb.fuel;costTotals.crew+=cb.crew;costTotals.airport+=cb.airport;costTotals.atc+=cb.atc;costTotals.maintenance+=cb.maintenance;costTotals.service+=cb.service;
-  const routeAsk=cap*m.distance; const rrask=routeAsk?rev/routeAsk:0; const rcask=routeAsk?cost/routeAsk:0;
-  const result:RouteResult={destination:r.destination,passengers,capacity:cap,loadFactor:lf,businessLoadFactor:cLf,economyLoadFactor:yLf,revenue:rev,directCost:cost,allocatedFixedCost:0,contribution:rev-cost,operatingResult:0,belf:0,unservedDemand:Math.max(0,demand-passengers),rask:rrask,cask:rcask,expectedLoadFactor:estimate.expectedLf,marketDemand:demand,costBreakdown:{fuel:cb.fuel,crew:cb.crew,airport:cb.airport,atc:cb.atc,maintenance:cb.maintenance,service:cb.service,allocatedLease:0,allocatedFleetComplexity:0}};
-  routeResults.push(result); revenue+=rev;direct+=cost;ask+=routeAsk;pax+=passengers;capacity+=cap;
+  const routeAsk=cap*m.distance; const routeRpk=passengers*m.distance; const rrask=routeAsk?rev/routeAsk:0; const rcask=routeAsk?cost/routeAsk:0; const routeYield=routeRpk?ticketRevenue/routeRpk:0;
+  const result:RouteResult={destination:r.destination,passengers,capacity:cap,loadFactor:lf,businessLoadFactor:cLf,economyLoadFactor:yLf,revenue:rev,directCost:cost,allocatedFixedCost:0,contribution:rev-cost,operatingResult:0,belf:0,unservedDemand:Math.max(0,demand-passengers),rask:rrask,cask:rcask,yield:routeYield,expectedLoadFactor:estimate.expectedLf,marketDemand:demand,costBreakdown:{fuel:cb.fuel,crew:cb.crew,airport:cb.airport,atc:cb.atc,maintenance:cb.maintenance,service:cb.service,allocatedLease:0,allocatedFleetComplexity:0}};
+  routeResults.push(result); revenue+=rev;passengerRevenue+=ticketRevenue;direct+=cost;ask+=routeAsk;rpk+=routeRpk;pax+=passengers;capacity+=cap;
  }
 
  const lease=leaseQuarter(state); const complexity=lease*fleetComplexity(state); const fixed=lease+complexity;
@@ -206,7 +237,7 @@ export function calculateQuarter(input:GameState):QuarterResult{
 
  const operatingCost=direct+fixed; let operatingProfit=revenue-operatingCost; let cash=state.cash+operatingProfit; let emergency=false;
  if(cash<0&&state.emergencyFinancingCount<1){cash+=10_000_000;emergency=true}
- const lf=capacity?100*pax/capacity:0; const cask=ask?operatingCost/ask:0; const rask=ask?revenue/ask:0;
+ const lf=capacity?100*pax/capacity:0; const cask=ask?operatingCost/ask:0; const rask=ask?revenue/ask:0; const yieldValue=rpk?passengerRevenue/rpk:0;
  const util=state.tails.filter(t=>t.availableQuarter<=state.quarter&&!t.returnQuarter).map(t=>tailDailyHours(state,t.reg)); const avgUtil=util.length?util.reduce((a,b)=>a+b,0)/util.length:0;
  let otp=88+event.otp+(state.operations.scheduleBuffer==='High'?3:state.operations.scheduleBuffer==='Lean'?-3:0)+(state.operations.crewReserve==='High'?1:0); otp-=Math.max(0,avgUtil-(HEALTHY_HOURS_DAY-.5))*3; otp=clamp(otp,55,96);
  let cancel=.7+event.cancel+(state.operations.crewReserve==='Lean'?1:state.operations.crewReserve==='High'?-.3:0)+(state.operations.scheduleBuffer==='Lean'?.5:state.operations.scheduleBuffer==='High'?-.2:0);cancel=clamp(cancel,.2,15);
