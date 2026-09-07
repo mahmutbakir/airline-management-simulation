@@ -284,3 +284,14 @@ th,td{border-bottom:1px solid var(--line);text-align:left;white-space:nowrap;pad
 .cheatSheet{background:#f7fafc;border:1px solid #dbe3eb;border-radius:12px;padding:0 12px}.cheatSheet>summary{cursor:pointer;font-weight:800;padding:11px 0}
 .cheatGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;padding-bottom:12px}.cheatGrid>div{background:white;border:1px solid #e2e7ed;border-radius:9px;padding:10px}.cheatGrid p{font-size:.84rem;color:var(--muted);margin:4px 0 0}
 @media(max-width:700px){.scoreBar{grid-template-columns:1fr 55px}.scoreBar .barTrack{grid-column:1/-1;grid-row:2}.cheatGrid{grid-template-columns:1fr}.conceptBubble{width:230px;left:auto;right:0}}
+
+/* v10.7 teaching analytics */
+.forecastNote{display:block;margin-top:3px;font-size:.72rem;color:var(--muted);font-weight:500}
+.unitEconomicsChart{border:1px solid #dce4ed;border-radius:12px;background:#f8fafc;padding:12px;display:flex;flex-direction:column;gap:8px}
+.unitBarRow{display:grid;grid-template-columns:95px 1fr 70px;align-items:center;gap:10px;font-size:.84rem}
+.unitBarRow>span{font-weight:700}.unitBarRow>b{text-align:right}
+.unitBarTrack{height:13px;background:#e7ebf0;border-radius:999px;overflow:hidden}
+.unitBarTrack i{display:block;height:100%;border-radius:999px}
+.raskBar{background:#5f8f6f}.directCaskBar{background:#d5a84b}.totalCaskBar{background:#b8665b}
+.unitEconomicsMessage{margin:3px 0 0;padding-top:8px;border-top:1px solid #e1e6eb;font-size:.84rem;color:var(--muted)}
+@media(max-width:650px){.unitBarRow{grid-template-columns:82px 1fr 62px}}
