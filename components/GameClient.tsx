@@ -339,7 +339,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
 
  return <main className="shell stack">
   <CheatSheet/>
-  <CheatSheet/>
+  
   <header className="gameHeader">
    <div><span className="eyebrow">{mode==='assessment'?'ASSESSMENT MODE':'PRACTICE MODE'}</span><h1>Airline Management Simulation</h1><p className="muted">{state.setupComplete?`${state.airlineName} · ${state.businessModel} · ${state.base} · Q${state.quarter}/8`:'Build your start-up airline and make the choices fit.'}</p></div>
    <div className="saveBadge">{saveState||'Cloud save ready'}</div>
