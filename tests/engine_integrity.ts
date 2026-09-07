@@ -15,10 +15,8 @@ console.log('engine_integrity: PASS');
 
 // v10.5 master-data integrity
 for (const a of AIRCRAFT) {
-  const lccSeats=Number(String(a.lcc).split(' ')[0]);
-  const match=String(a.fsc).match(/(\d+)C\s*\+\s*(\d+)Y/);
-  ok(!!match,`FSC configuration must parse for ${a.id}`);
-  const c=Number(match![1]), y=Number(match![2]);
+  const lccSeats=a.cabin.lccY;
+  const c=a.cabin.fscC, y=a.cabin.fscY;
   ok(c*2+y<=lccSeats,`FSC cabin-space rule must hold for ${a.id}`);
   ok(a.rangeKm>0&&a.lease>0&&a.fuelIndex>0,`aircraft master data must be positive for ${a.id}`);
 }
