@@ -1,4 +1,4 @@
-import {AIRCRAFT,BASES,MARKETS} from '../lib/simulation/data';
+import {AIRCRAFT,BASES,MARKETS,BUSINESS_SEAT_SPACE_EQUIV} from '../lib/simulation/data';
 import {calculateQuarter,estimateRouteCommercials} from '../lib/simulation/engine';
 import {nextRegistration} from '../lib/simulation/registrations';
 import {maxAdditionalFrequency} from '../lib/simulation/capacity';
@@ -17,7 +17,7 @@ console.log('engine_integrity: PASS');
 for (const a of AIRCRAFT) {
   const lccSeats=a.cabin.lccY;
   const c=a.cabin.fscC, y=a.cabin.fscY;
-  ok(c*2+y<=lccSeats,`FSC cabin-space rule must hold for ${a.id}`);
+  ok(c*BUSINESS_SEAT_SPACE_EQUIV+y<=lccSeats,`FSC cabin-space rule must hold for ${a.id}`);
   ok(a.rangeKm>0&&a.lease>0&&a.fuelIndex>0,`aircraft master data must be positive for ${a.id}`);
 }
 for (const b of BASES) {
