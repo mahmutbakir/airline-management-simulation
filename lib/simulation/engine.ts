@@ -1,4 +1,4 @@
-import {AIRCRAFT,BASES,MARKETS} from './data';
+import {AIRCRAFT,BASES,MARKETS,cabinSeatsFor} from './data';
 import {blockHours,tailDailyHours,routeRangeFeasible,HEALTHY_HOURS_DAY} from './capacity';
 import {eventForState} from './events';
 import type {GameState,QuarterResult,RouteDecision,RouteResult} from './types';
@@ -36,14 +36,8 @@ const aircraftEconomics:Record<string,{crew:number;airport:number;maint:number}>
 };
 
 function aircraftSeats(state:GameState,r:RouteDecision){
- const tail=state.tails.find(t=>t.reg===r.tail); const a=AIRCRAFT.find(x=>x.id===tail?.type)!;
- if(state.businessModel==='LCC')return {c:0,y:Number(a.lcc.split(' ')[0]),total:Number(a.lcc.split(' ')[0])};
- const preset:Record<string,[number,number]>={A220300:[12,120],A320N:[12,150],B738:[12,153],B38M:[12,153],A321N:[16,180],A333:[30,270],B789:[30,270],A359:[30,300],B77W:[36,324]};
- let [c,y]=preset[a.id];
- if(r.cabinMode==='economy'){c=Math.max(4,c-4);y+=8}
- if(r.cabinMode==='premium'){c+=4;y-=8}
- if(r.cabinMode==='custom'&&Number.isFinite(r.customC)){const space=preset[a.id][1]+2*preset[a.id][0];c=clamp(Math.round(r.customC||0),0,Math.floor(space/2));y=Math.max(0,space-2*c)}
- return {c,y,total:c+y};
+ const tail=state.tails.find(t=>t.reg===r.tail); if(!tail)return {c:0,y:0,total:0,space:0};
+ return cabinSeatsFor(tail.type,state.businessModel||'LCC',r.cabinMode||'balanced',r.customC);
 }
 function connectivity(state:GameState){
  if(state.businessModel!=='FSC')return 0;
