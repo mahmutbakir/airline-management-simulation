@@ -95,6 +95,10 @@ export default function CaseAWorkspace(){
   const currentResult=q3Result??q2Result;
   const nav: {id:Stage;label:string}[]=q2Result?[{id:"report",label:"Q2 Report"},{id:"q3network",label:"Q3 Market"},{id:"q3operations",label:"Q3 Operations"},{id:"q3review",label:"Q3 Review"},...(q3Result?[{id:"q3report" as Stage,label:"Final Report"}]:[])]:[{id:"overview",label:"Overview"},{id:"fleet",label:"Fleet"},{id:"network",label:"Market Intelligence"},{id:"operations",label:"Operations"},{id:"review",label:"Review"}];
   return <main className="shell challengePlayPage">
+    <div className="challengePlayTop">
+      <Link className="btn alt" href="/challenge">← Challenge Training</Link>
+      <span className="caseStage">CASE A</span>
+    </div>
     <header className="challengeWorkspaceHeader">
       <div><span className="eyebrow">CHALLENGE TRAINING · CASE A</span><h1>{airlineName}</h1><p>{airlineCode} · {model} · ESB · {inQ3?"Q3":"Q2"} of Q2–Q3</p></div>
       <div className="workspaceHeaderMetrics"><div><small>Cash</small><b>{money(currentResult?.closingCash??CASE_A.startingCashEur)}</b></div><div><small>Fleet</small><b>6 × {selectedAircraft?.name}</b></div><div><small>Condition</small><b>{currentResult?(currentResult.tailConditionClose.reduce((a,b)=>a+b,0)/6).toFixed(1):CASE_A.startingCondition}/100</b></div></div>
