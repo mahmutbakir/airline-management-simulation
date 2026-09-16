@@ -108,6 +108,28 @@ export default async function Student(){
           </Link>
         )}
       </article>
+
+      <article className="modeCard challengeCard">
+        <div className="modeIcon challengeIcon">C</div>
+        <div className="modeTitle">
+          <span className="modeLabel challengeLabel">ADVANCED TRAINING</span>
+          <h2>Challenge</h2>
+          <p>Train with four structured airline-management cases. Each case focuses on a different strategic problem and uses the dedicated Challenge simulation environment.</p>
+        </div>
+
+        <div className="modeFeatureList">
+          <div><b>✓ Four progressive cases</b><span>Work through Cases A–D, from airline economics to competitive strategy and turnaround management.</span></div>
+          <div><b>✓ Case-based decisions</b><span>Each case provides its own starting conditions, objectives, market environment, and management problem.</span></div>
+          <div><b>✓ Advanced training</b><span>Analyse the business case, make decisions, run the quarter, and diagnose the results.</span></div>
+          <div><b>✓ Separate module</b><span>Challenge runs independently from your Practice and Assessment games.</span></div>
+        </div>
+
+        <div className="saveSummary challengeSave">
+          <div><b>Challenge Training</b><small>Cases A–D · Select a case to begin.</small></div>
+        </div>
+
+        <Link className="btn modeBtn challengeBtn" href="/challenge">Enter Challenge →</Link>
+      </article>
     </section>
 
     <section className="studentNote card">

@@ -1,0 +1,25 @@
+import {CASE_C_COMPETITORS,CASE_C_MARKETS,type CaseCCompetitorId,type CaseCImportance} from './caseC';
+export const CASE_C_COMPETITION_PARAMETERS={fareDeadband:0.03,capacityDeadband:0.10,quarterFareCap:0.12,quarterFrequencyCap:0.30,fareFloorVsMarketReference:0.80,fareCeilingVsMarketReference:1.25,importance:{LOW:.75,MEDIUM:1,HIGH:1.25},personality:{ASTRAEA:{fareDefense:.30,capacityDefense:.35,incumbentDefense:.25,persistence:.75,gapExploitation:.20},ARES:{fareDefense:.70,capacityDefense:.65,incumbentDefense:.70,persistence:.85,gapExploitation:.30},BOREAS:{fareDefense:.40,capacityDefense:.45,incumbentDefense:.55,persistence:.55,gapExploitation:.60}}} as const;
+export type CompetitorState={route:string;competitorId:CaseCCompetitorId;baselineFare:number;baselineFrequency:number;actualFare:number;actualFrequency:number;fareDeviation:number;frequencyDeviation:number;importance:CaseCImportance;studentReactionReferenceFare:number;studentReactionReferenceWeeklySeats:number;studentReactionReferenceActive:boolean};
+export const initialCaseCCompetitorState=(studentOffers:Record<string,{fare:number;weeklySeats:number}>):CompetitorState[]=>CASE_C_COMPETITORS.map(c=>({route:c.route,competitorId:c.id,baselineFare:c.fare,baselineFrequency:c.frequency,actualFare:c.fare,actualFrequency:seasonalFrequency(c.route,c.frequency,'Q1'),fareDeviation:0,frequencyDeviation:0,importance:c.importance,studentReactionReferenceFare:studentOffers[c.route]?.fare??CASE_C_MARKETS.find(m=>m.destination===c.route)!.referenceFare,studentReactionReferenceWeeklySeats:studentOffers[c.route]?.weeklySeats??0,studentReactionReferenceActive:(studentOffers[c.route]?.weeklySeats??0)>0}));
+export function seasonalFrequency(route:string,baseline:number,quarter:'Q1'|'Q2'|'Q3'|'Q4'){const intl=['VIE','BER','AMS','DUS'].includes(route);if(!intl)return baseline;const mult={Q1:.75,Q2:1,Q3:1.25,Q4:.80}[quarter];return Math.round(baseline*mult)}
+const clamp=(n:number,a:number,b:number)=>Math.max(a,Math.min(b,n));
+export function reactCaseCCompetitor(input:{state:CompetitorState;quarter:'Q1'|'Q2'|'Q3'|'Q4';studentFare:number;studentWeeklySeats:number;studentActive:boolean}){
+ const {state,quarter}=input,p=CASE_C_COMPETITION_PARAMETERS,person=p.personality[state.competitorId],imp=p.importance[state.importance],market=CASE_C_MARKETS.find(m=>m.destination===state.route)!;
+ const seasonalBase=seasonalFrequency(state.route,state.baselineFrequency,quarter);let fareDev=person.persistence*state.fareDeviation,freqDev=person.persistence*state.frequencyDeviation;
+ const priceChange=state.studentReactionReferenceFare?input.studentFare/state.studentReactionReferenceFare-1:0;
+ const capChange=state.studentReactionReferenceWeeklySeats?input.studentWeeklySeats/state.studentReactionReferenceWeeklySeats-1:(input.studentActive?1:0);
+ const isEntry=input.studentActive&&!state.studentReactionReferenceActive;let reacted=false;
+ if(isEntry){
+  const refSeats=Math.max(1,market.referenceFrequency*186*2),entryScale=clamp(input.studentWeeklySeats/refSeats,0,1),priceAdvantage=Math.max(0,(state.actualFare-input.studentFare)/Math.max(1,state.actualFare)),threat=.6*entryScale+.4*clamp(priceAdvantage/.333,0,1),incumbentMultiplier=1+person.incumbentDefense*threat;
+  fareDev-=Math.min(p.quarterFareCap,priceAdvantage*person.fareDefense*incumbentMultiplier)*state.actualFare;
+  freqDev+=Math.min(p.quarterFrequencyCap,.20*entryScale*person.capacityDefense*incumbentMultiplier)*Math.max(1,state.actualFrequency);reacted=true;
+ } else {
+  if(input.studentActive&&priceChange<=-p.fareDeadband){fareDev-=Math.min(p.quarterFareCap,Math.abs(priceChange)*person.fareDefense*imp)*state.actualFare;reacted=true}
+  if(input.studentActive&&capChange>=p.capacityDeadband){freqDev+=Math.min(p.quarterFrequencyCap,capChange*person.capacityDefense*imp)*Math.max(1,state.actualFrequency);reacted=true}
+  if(!input.studentActive||capChange<=-p.capacityDeadband){freqDev+=Math.min(p.quarterFrequencyCap,Math.abs(capChange)*person.gapExploitation*imp)*Math.max(1,state.actualFrequency);reacted=true}
+ }
+ const maxFareMove=state.actualFare*p.quarterFareCap;let desiredFare=state.baselineFare+fareDev;desiredFare=clamp(desiredFare,state.actualFare-maxFareMove,state.actualFare+maxFareMove);desiredFare=clamp(desiredFare,market.referenceFare*p.fareFloorVsMarketReference,market.referenceFare*p.fareCeilingVsMarketReference);
+ const maxFreqMove=Math.max(1,state.actualFrequency*p.quarterFrequencyCap);let desiredFreq=seasonalBase+freqDev;desiredFreq=clamp(desiredFreq,state.actualFrequency-maxFreqMove,state.actualFrequency+maxFreqMove);desiredFreq=Math.max(1,Math.round(desiredFreq));
+ return{...state,actualFare:+desiredFare.toFixed(2),actualFrequency:desiredFreq,fareDeviation:desiredFare-state.baselineFare,frequencyDeviation:desiredFreq-seasonalBase,studentReactionReferenceFare:reacted?input.studentFare:state.studentReactionReferenceFare,studentReactionReferenceWeeklySeats:reacted?input.studentWeeklySeats:state.studentReactionReferenceWeeklySeats,studentReactionReferenceActive:reacted?input.studentActive:state.studentReactionReferenceActive,reactionType:reacted?'REACTIVE':'NONE' as const};
+}
