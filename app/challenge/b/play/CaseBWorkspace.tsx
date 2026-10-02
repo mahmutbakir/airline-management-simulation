@@ -88,4 +88,34 @@ export default function CaseBWorkspace(){
 {stage==='final'&&q4Result&&result&&q2Result&&q3Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">CASE B · FINAL REPORT</span><h2>Fleet &amp; Network Strategy completed</h2><div className="reviewSummary"><div><small>Q1 operating profit</small><b>{money(result.operatingProfit)}</b></div><div><small>Q2 operating profit</small><b>{money(q2Result.operatingProfit)}</b></div><div><small>Q3 operating profit</small><b>{money(q3Result.operatingProfit)}</b></div><div><small>Q4 operating profit</small><b>{money(q4Result.operatingProfit)}</b></div><div><small>Fleet transition costs</small><b>{money(transitionCost+q3TransitionCost+q4TransitionCost)}</b></div><div><small>Case operating result</small><b>{money(caseOperatingResult)}</b></div><div><small>Final cash</small><b>{money(q4Result.closingCash)}</b></div><div><small>Final LF / OTP</small><b>{pct(q4Result.loadFactor)} / {q4Result.otp.toFixed(1)}%</b></div></div><div className="routeResultTable"><div className="routeResultRow head"><span>Quarter</span><span>Fleet</span><span>LF</span><span>OTP</span><span>Operating result</span><span>Closing cash</span></div><div className="routeResultRow"><b>Q1</b><span>6</span><span>{pct(result.loadFactor)}</span><span>{result.otp.toFixed(1)}%</span><span>{money(result.operatingProfit)}</span><span>{money(result.closingCash)}</span></div><div className="routeResultRow"><b>Q2</b><span>{q2Fleet.length}</span><span>{pct(q2Result.loadFactor)}</span><span>{q2Result.otp.toFixed(1)}%</span><span>{money(q2Result.operatingProfit)}</span><span>{money(q2Result.closingCash)}</span></div><div className="routeResultRow"><b>Q3</b><span>{q3Fleet.length}</span><span>{pct(q3Result.loadFactor)}</span><span>{q3Result.otp.toFixed(1)}%</span><span>{money(q3Result.operatingProfit)}</span><span>{money(q3Result.closingCash)}</span></div><div className="routeResultRow"><b>Q4</b><span>{q4Fleet.length}</span><span>{pct(q4Result.loadFactor)}</span><span>{q4Result.otp.toFixed(1)}%</span><span>{money(q4Result.operatingProfit)}</span><span>{money(q4Result.closingCash)}</span></div></div><div className="briefPrinciple"><b>Case B lesson</b><span>Performance reflects the combined consequences of gauge, family complexity, seasonal capacity, network choice, pricing, utilization, reliability and delayed fleet commitments across the full year.</span></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q4results')}>← Q4 Results</button><Link className="btn challengeBtn" href="/challenge">Return to Challenge Cases →</Link></div></div></section>}
 
  </main>}
-function Choice({title,value,options,set}:{title:string;value:string;options:string[];set:(v:string)=>void}){return <article className="caseCard"><h3>{title}</h3><div className="opsDecision"><div>{options.map(o=><button key={o} className={value===o?'selected':''} onClick={()=>set(o)}>{o}</button>)}</div></div></article>}
+function Choice({title,value,options,set}:{title:string;value:string;options:string[];set:(v:string)=>void}){
+ const descriptions:Record<string,Record<string,string>>={
+  "Schedule Buffer":{
+   Lean:"Maximises aircraft utilisation, but leaves less recovery time when disruptions occur.",
+   Balanced:"Balances aircraft utilisation with operational resilience.",
+   High:"Provides more recovery time, but reduces usable aircraft capacity."
+  },
+  "Crew Reserve":{
+   Lean:"Keeps staffing costs lower, but provides less backup during crew disruptions.",
+   Standard:"Balances staffing cost with normal disruption-recovery capability.",
+   High:"Provides stronger crew backup, but increases staffing cost."
+  },
+  "Maintenance":{
+   "Cost-focused":"Reduces maintenance spending, but places greater pressure on aircraft reliability.",
+   Balanced:"Balances maintenance spending with aircraft reliability.",
+   "Reliability-focused":"Prioritises aircraft reliability, but requires higher maintenance spending."
+  },
+  "Ancillary":{
+   Low:"Uses a lighter ancillary-revenue approach with less emphasis on add-on sales.",
+   Medium:"Balances ancillary revenue generation with passenger appeal.",
+   High:"Pursues stronger ancillary revenue, but may reduce passenger appeal."
+  }
+ };
+ return <article className="caseCard">
+  <h3>{title}</h3>
+  <div className="opsDecision">
+   <div>{options.map(o=><button key={o} className={value===o?'selected':''} onClick={()=>set(o)}>{o}</button>)}</div>
+   <p className="opsDecisionHelp">{descriptions[title]?.[value]}</p>
+  </div>
+ </article>
+}
