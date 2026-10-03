@@ -104,8 +104,19 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
    const stimulation=Math.min(.06,.06*leisureShare*competitiveFare);
    modelBenefit=1+stimulation;
  }
+ // Dense short/medium-haul international markets can support widebody service.
+ // Narrowbody demand calibration remains unchanged.
+ const selectedTail=state.tails.find(t=>t.reg===r.tail);
+ const selectedAircraft=AIRCRAFT.find(a=>a.id===selectedTail?.type);
+ const isWidebody=selectedAircraft?.category==='widebody';
 
- const demand=Math.max(0,referenceDemand*frequencyDemandEffect*fareDemandEffect*sf*eventMix*brandEffect*modelFit*modelBenefit*serviceDemandEffect*ancillary);
+ let widebodyMarketSupport=1;
+ if(isWidebody&&!longHaul&&!r.domestic){
+   if(market.demand==='Very High')widebodyMarketSupport=1.45;
+   else if(market.demand==='High')widebodyMarketSupport=1.40;
+   else widebodyMarketSupport=1.30;
+ }
+ const demand=Math.max(0,referenceDemand*frequencyDemandEffect*fareDemandEffect*sf*eventMix*brandEffect*modelFit*modelBenefit*serviceDemandEffect*ancillary*widebodyMarketSupport);
  const seats=aircraftSeats(state,r);
  const capacity=seats.total*r.frequency*13;
  const expectedLf=capacity?clamp(100*demand/capacity,5,100):0;
