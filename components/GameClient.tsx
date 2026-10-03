@@ -379,7 +379,10 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
  function beginPlanning(){setReview(null);setSubmitMsg('');window.scrollTo({top:0,behavior:'smooth'})}
 
  if(loading)return <main className="shell"><div className="card">Loading game…</div></main>;
- if(review)return <QuarterReview result={review} state={state} mode={mode} onContinue={beginPlanning} onReviewQuarter={q=>{const found=state.results.find(r=>r.quarter===q);if(found)setReview(found)}} onDeletePractice={deletePracticeAndRestart}/>;
+ if(review)return <>
+ <QuarterReview result={review} state={state} mode={mode} onContinue={beginPlanning} onReviewQuarter={q=>{const found=state.results.find(r=>r.quarter===q);if(found)setReview(found)}} onDeletePractice={deletePracticeAndRestart}/>
+ {modal&&<AppModal modal={modal} onClose={()=>setModal(null)}/>}
+</>;
 
  return <main className="shell stack">
   <CheatSheet/>
