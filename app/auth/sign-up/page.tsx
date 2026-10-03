@@ -27,7 +27,7 @@ export default function SignUp() {
     setMsg(
       error
         ? error.message
-        : "Account created. Check your email if confirmation is enabled."
+        : "Account created. You can now sign in."
     );
   }
 
