@@ -135,14 +135,390 @@ export default function CaseBWorkspace(){
  {stage==='q2restructure'&&q2Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q2 → Q3 FLEET RESTRUCTURING</span><h2>Prepare for the summer peak</h2><p>Q3 is the strongest seasonal quarter for Leisure Domestic and European Leisure/VFR markets. Fleet changes ordered now become effective in Q3 and cost €150,000 per aircraft.</p><div className="reviewSummary"><div><small>Current fleet</small><b>{q2Fleet.length}</b></div><div><small>Projected Q3 fleet</small><b>{q3Projected}</b></div><div><small>Transition cost</small><b>{money(q3TransitionCost)}</b></div><div><small>Q2 closing cash</small><b>{money(q2Result.closingCash)}</b></div></div><h3>Return aircraft for Q3</h3><div className="caseGrid">{q2Fleet.map(t=>{const a=CASE_B_AIRCRAFT.find(x=>x.id===t.aircraftId)!;return <article className="caseCard" key={t.tail}><h3>{t.tail} · {a.name}</h3><p>Closing condition {q2Result.tailConditionClose[q2Fleet.findIndex(x=>x.tail===t.tail)].toFixed(1)}/100</p><button className="btn alt" disabled={!q3Removed.has(t.tail)&&q3Projected<=4} onClick={()=>toggleQ3Remove(t.tail,t.aircraftId)}>{q3Removed.has(t.tail)?'Keep aircraft':'Return for Q3'}</button></article>})}</div><h3>Lease aircraft for Q3</h3><div className="caseGrid">{CASE_B_AIRCRAFT.map(a=><article className="caseCard" key={a.id}><h3>{a.name}</h3><p>{a.allYSeats}Y · {money(a.annualFixedCostEur)}/yr</p><button className="btn" disabled={q3Projected>=CASE_B_RESTRUCTURING.maxFleet||q3Orders.filter(o=>o.action==='ADD').length>=CASE_B_RESTRUCTURING.maxAdditionsPerWindow} onClick={()=>addQ3Order(a.id)}>+ Lease for Q3</button></article>)}</div><div className="briefPrinciple"><b>Last strategically useful restructuring cycle</b><span>Orders placed after Q3 cannot affect Q4 because of the one-quarter delay. Therefore Q3 will be the last screen where a fleet restructuring order can be submitted.</span></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q2results')}>← Q2 Results</button><button className="btn challengeBtn" disabled={q3Projected<4||q3Projected>8} onClick={enterQ3}>Confirm Q3 Fleet →</button></div></div></section>}
  {stage==='q3ready'&&q2Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q3 OPENING STATE</span><h2>Summer fleet is active</h2><div className="reviewSummary"><div><small>Opening cash</small><b>{money(q2Result.closingCash-q3TransitionCost)}</b></div><div><small>Fleet</small><b>{q3Fleet.length} aircraft</b></div><div><small>Perceived OTP</small><b>{q2Result.otp.toFixed(1)}%</b></div><div><small>Competition</small><b>FIXED</b></div></div><div className="briefPrinciple"><b>Q3 seasonal pressure</b><span>Leisure Domestic uses 35% of annual market demand in Q3 and European Leisure/VFR uses 40%. Gauge and capacity decisions now matter most.</span></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q2restructure')}>← Fleet Orders</button><button className="btn challengeBtn" onClick={()=>setStage('q3network')}>Plan Q3 Network →</button></div></div></section>}
  {stage==='q3network'&&q2Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q3 SUMMER COMMERCIAL PLAN</span><h2>Rebalance gauge, fare and frequency</h2><div className="routeResultTable"><div className="routeResultRow head"><span>Route</span><span>Archetype</span><span>Competitor</span><span>Fare</span><span>RT/wk</span><span>Market</span></div>{CASE_B_MARKETS.map(m=>{const c=CASE_B_COMPETITORS[m.destination];return <div className="routeResultRow" key={m.destination}><b>ADB → {m.destination}</b><span>{m.archetype}</span><span>{c.name} €{c.fare}/{c.frequency}</span><span><input className="input" type="number" value={q3Plans[m.destination].fare} onChange={e=>setQ3Plans(p=>({...p,[m.destination]:{...p[m.destination],fare:+e.target.value}}))}/></span><span><input className="input" type="number" min="0" max="42" value={q3Plans[m.destination].frequency} onChange={e=>setQ3Freq(m.destination,Math.max(0,Math.floor(+e.target.value||0)))}/></span><span>{(m.annualMarket/1000).toFixed(0)}k</span></div>})}</div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q3ready')}>← Opening State</button><button className="btn challengeBtn" disabled={!q3Active.length} onClick={()=>setStage('q3allocate')}>Allocate Q3 Fleet →</button></div></div></section>}
- {stage==='q3allocate'&&q2Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q3 TAIL & GAUGE ALLOCATION</span><h2>Use the summer fleet deliberately</h2>{model==='FSC'&&<div className="caseGrid">{q3Fleet.map(t=>{const ac=CASE_B_AIRCRAFT.find(a=>a.id===t.aircraftId)!,cab=caseBCabinFor(ac.allYSeats,'FSC',q3Cabin[t.tail]??20);return <article className="caseCard" key={t.tail}><h3>{t.tail} · {ac.name}</h3><p>{cab.c}C / {cab.y}Y · condition {t.condition.toFixed(1)}</p><input className="input" type="number" min="8" max="40" step="4" value={q3Cabin[t.tail]??20} onChange={e=>setQ3Cabin(c=>({...c,[t.tail]:Math.max(8,Math.min(40,Math.floor((+e.target.value||8)/4)*4))}))}/></article>})}</div>}<div className="routeResultTable"><div className="routeResultRow head"><span>Route</span>{q3Fleet.map(t=><span key={t.tail}>{t.tail}</span>)}<span>Assigned / Plan</span></div>{q3Active.map(m=><div className="routeResultRow" key={m.destination}><b>{m.destination}</b>{q3Fleet.map((t,i)=><span key={t.tail}><input className="input" type="number" min="0" max={q3Plans[m.destination].frequency} value={q3Assignments[m.destination][i]||0} onChange={e=>setQ3A(m.destination,i,Math.max(0,Math.floor(+e.target.value||0)))}/></span>)}<span className={q3RouteAssigned(m.destination)===q3Plans[m.destination].frequency?'':'dangerText'}>{q3RouteAssigned(m.destination)} / {q3Plans[m.destination].frequency}</span></div>)}</div><div className="reviewSummary">{q3Usage.map(u=><div key={u.tail}><small>{u.tail} schedule usage</small><b className={u.weeklyHours>q3Cap?'dangerText':''}>{u.weeklyHours.toFixed(1)} / {q3Cap}h</b></div>)}</div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q3network')}>← Q3 Network</button><button className="btn challengeBtn" disabled={!q3AllocationOk} onClick={()=>setStage('q3operations')}>Q3 Operations →</button></div></div></section>}
- {stage==='q3operations'&&q2Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q3 OPERATIONS</span><h2>Protect reliability during peak demand</h2><div className="caseGrid"><Choice title="Schedule Buffer" value={buffer} options={['Lean','Balanced','High']} set={v=>setBuffer(v as CaseBScheduleBuffer)}/><Choice title="Crew Reserve" value={crew} options={['Lean','Standard','High']} set={v=>setCrew(v as CaseBCrewReserve)}/><Choice title="Maintenance" value={maintenance} options={['Cost-focused','Balanced','Reliability-focused']} set={v=>setMaintenance(v as CaseBMaintenance)}/><Choice title="Ancillary" value={ancillary} options={['Low','Medium','High']} set={v=>setAncillary(v as CaseBAncillary)}/></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q3allocate')}>← Q3 Allocation</button><button className="btn challengeBtn" disabled={!q3AllocationOk} onClick={()=>setStage('q3results')}>Run Q3 →</button></div></div></section>}
+  {stage==='q3allocate'&&q2Result&&
+<section className="challengeWorkspaceBody">
+ <div className="card caseBAllocation">
+  <span className="stepTag">Q3 AIRCRAFT ALLOCATION</span>
+  <h2>Assign each planned round trip to the Q3 fleet</h2>
+  <p className="lead">
+   For every route, distribute the planned RT/week across the {q3Fleet.length} available aircraft.
+   The allocated total must exactly match the route plan. Aircraft must also stay within the weekly schedule-capacity limit.
+  </p>
+
+  <div className="allocationGuide">
+   <b>How to complete this screen</b>
+   <span>
+    Distribute each route&apos;s planned round trips across the available tails.
+    The route is complete when the allocated total exactly matches the planned RT/week.
+   </span>
+  </div>
+
+  {model==='FSC'&&<>
+   <h3 className="allocationSectionTitle">Cabin configuration</h3>
+   <div className="allocationCabinGrid">
+    {q3Fleet.map(t=>{
+     const ac=CASE_B_AIRCRAFT.find(a=>a.id===t.aircraftId)!;
+     const cab=caseBCabinFor(ac.allYSeats,'FSC',q3Cabin[t.tail]??20);
+     return <article className="allocationCabinCard" key={t.tail}>
+      <div>
+       <b>{t.tail}</b>
+       <small>{ac.name}</small>
+      </div>
+      <label>
+       Business seats
+       <input
+        className="input"
+        type="number"
+        min="8"
+        max="40"
+        step="4"
+        value={q3Cabin[t.tail]??20}
+        onChange={e=>setQ3Cabin(c=>({
+         ...c,
+         [t.tail]:Math.max(8,Math.min(40,Math.floor((+e.target.value||8)/4)*4))
+        }))}
+       />
+      </label>
+      <span>{cab.c}C / {cab.y}Y</span>
+     </article>
+    })}
+   </div>
+  </>}
+
+  <h3 className="allocationSectionTitle">Route allocation</h3>
+
+  <div className="allocationRouteGrid">
+   {q3Active.map(m=>{
+    const assigned=q3RouteAssigned(m.destination);
+    const planned=q3Plans[m.destination].frequency;
+    const complete=assigned===planned;
+
+    return <article
+     className={`allocationRouteCard ${complete?'isComplete':''}`}
+     key={m.destination}
+    >
+     <div className="allocationRouteHead">
+      <div>
+       <small>ADB route</small>
+       <h3>ADB → {m.destination}</h3>
+      </div>
+      <div className="allocationPlan">
+       <small>Planned</small>
+       <b>{planned} RT/week</b>
+      </div>
+     </div>
+
+     <div className="allocationTailGrid">
+      {q3Fleet.map((t,i)=>{
+       const ac=CASE_B_AIRCRAFT.find(a=>a.id===t.aircraftId)!;
+
+       return <label className="allocationTailInput" key={t.tail}>
+        <span>
+         <b>{t.tail}</b>
+         <small>{ac.name}</small>
+        </span>
+
+        <span className="allocationInputWrap">
+         <input
+          className="input"
+          type="number"
+          min="0"
+          max={planned}
+          value={q3Assignments[m.destination][i]||0}
+          onChange={e=>setQ3A(
+           m.destination,
+           i,
+           Math.max(0,Math.floor(+e.target.value||0))
+          )}
+         />
+         <small>RT</small>
+        </span>
+       </label>
+      })}
+     </div>
+
+     <div className={`allocationProgress ${complete?'complete':'incomplete'}`}>
+      <span>
+       {complete
+        ?'Complete'
+        :assigned<planned
+         ?`${planned-assigned} more RT needed`
+         :`Remove ${assigned-planned} RT`}
+      </span>
+      <b>{assigned} of {planned} RT allocated</b>
+     </div>
+    </article>
+   })}
+  </div>
+
+  <h3 className="allocationSectionTitle">Aircraft utilisation</h3>
+  <p className="allocationHint">
+   Schedule capacity is {q3Cap} occupancy hours per aircraft/week. Occupancy includes block time + turnaround.
+  </p>
+
+  <div className="allocationUsageGrid">
+   {q3Usage.map(u=>{
+    const t=q3Fleet.find(x=>x.tail===u.tail);
+    const ac=t?CASE_B_AIRCRAFT.find(a=>a.id===t.aircraftId):undefined;
+    const over=u.weeklyHours>q3Cap;
+    const util=Math.round((u.weeklyHours/q3Cap)*100);
+
+    return <article
+     className={`allocationUsageCard ${over?'isOver':''}`}
+     key={u.tail}
+    >
+     <div className="allocationUsageHead">
+      <div>
+       <b>{u.tail}</b>
+       <small>{ac?.name}</small>
+      </div>
+      <strong>{util}%</strong>
+     </div>
+
+     <div
+      className="allocationBar"
+      aria-label={`${u.tail} ${util}% utilised`}
+     >
+      <span style={{width:`${Math.min(100,util)}%`}}/>
+     </div>
+
+     <div className="allocationUsageFoot">
+      <b>{u.weeklyHours.toFixed(1)} / {q3Cap} h</b>
+      <span>{over?'Over capacity':'weekly capacity used'}</span>
+     </div>
+    </article>
+   })}
+  </div>
+
+  {!q3AllocationOk&&
+   <div className="briefPrinciple allocationGate">
+    <b>Allocation incomplete</b>
+    <span>
+     Every route must reach its exact planned RT total and every aircraft must remain within schedule capacity.
+     Complete the highlighted route cards before continuing.
+    </span>
+   </div>
+  }
+
+  <div className="workspaceNext">
+   <button
+    className="btn alt"
+    onClick={()=>setStage('q3network')}
+   >
+    ← Q3 Network
+   </button>
+
+   <button
+    className="btn challengeBtn"
+    disabled={!q3AllocationOk}
+    onClick={()=>setStage('q3operations')}
+   >
+    Q3 Operations →
+   </button>
+  </div>
+ </div>
+</section>}
+{stage==='q3operations'&&q2Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q3 OPERATIONS</span><h2>Protect reliability during peak demand</h2><div className="caseGrid"><Choice title="Schedule Buffer" value={buffer} options={['Lean','Balanced','High']} set={v=>setBuffer(v as CaseBScheduleBuffer)}/><Choice title="Crew Reserve" value={crew} options={['Lean','Standard','High']} set={v=>setCrew(v as CaseBCrewReserve)}/><Choice title="Maintenance" value={maintenance} options={['Cost-focused','Balanced','Reliability-focused']} set={v=>setMaintenance(v as CaseBMaintenance)}/><Choice title="Ancillary" value={ancillary} options={['Low','Medium','High']} set={v=>setAncillary(v as CaseBAncillary)}/></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q3allocate')}>← Q3 Allocation</button><button className="btn challengeBtn" disabled={!q3AllocationOk} onClick={()=>setStage('q3results')}>Run Q3 →</button></div></div></section>}
  {stage==='q3results'&&q3Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q3 RESULT · SUMMER PEAK</span><h2>{q3Result.operatingProfit>=0?'Summer strategy delivered':'Summer strategy underperformed'}</h2><div className="reviewSummary"><div><small>Operating profit</small><b>{money(q3Result.operatingProfit)}</b></div><div><small>Margin</small><b>{pct(q3Result.operatingMargin)}</b></div><div><small>LF</small><b>{pct(q3Result.loadFactor)}</b></div><div><small>OTP / Completion</small><b>{q3Result.otp.toFixed(1)}% / {q3Result.completion.toFixed(1)}%</b></div><div><small>Closing cash</small><b>{money(q3Result.closingCash)}</b></div><div><small>Fleet</small><b>{q3Fleet.length} aircraft</b></div></div><div className="routeResultTable"><div className="routeResultRow head"><span>Route</span><span>Share</span><span>LF</span><span>Pax</span><span>Spill</span><span>Contribution</span></div>{q3Result.routes.map(r=><div className="routeResultRow" key={r.destination}><b>ADB → {r.destination}</b><span>{pct(r.marketShare)}</span><span>{pct(r.loadFactor)}</span><span>{Math.round(r.carriedPax).toLocaleString()}</span><span>{Math.round(r.spill).toLocaleString()}</span><span>{money(r.contribution)}</span></div>)}</div><div className="briefPrinciple"><b>Q3 closes the fleet-order window</b><span>Q3 closing cash, reliability and aircraft condition are ready for Q4. No new fleet restructuring order will be offered after this point; the final quarter must be managed with the fleet already committed.</span></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q3operations')}>← Revise Q3</button><button className="btn challengeBtn" onClick={()=>setStage('q3restructure')}>Plan Final Q4 Fleet →</button></div></div></section>}
 
  {stage==='q3restructure'&&q3Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q3 → Q4 FINAL FLEET ORDER WINDOW</span><h2>Commit the final fleet</h2><p>This is the last legal restructuring decision. Orders become effective in Q4; after confirmation the fleet is locked for the rest of Case B.</p><div className="reviewSummary"><div><small>Current fleet</small><b>{q3Fleet.length}</b></div><div><small>Projected Q4 fleet</small><b>{q4Projected}</b></div><div><small>Transition cost</small><b>{money(q4TransitionCost)}</b></div><div><small>Q3 closing cash</small><b>{money(q3Result.closingCash)}</b></div></div><h3>Return aircraft for Q4</h3><div className="caseGrid">{q3Fleet.map(t=>{const a=CASE_B_AIRCRAFT.find(x=>x.id===t.aircraftId)!;return <article className="caseCard" key={t.tail}><h3>{t.tail} · {a.name}</h3><p>Closing condition {q3Result.tailConditionClose[q3Fleet.findIndex(x=>x.tail===t.tail)].toFixed(1)}/100</p><button className="btn alt" disabled={!q4Removed.has(t.tail)&&q4Projected<=4} onClick={()=>toggleQ4Remove(t.tail,t.aircraftId)}>{q4Removed.has(t.tail)?'Keep aircraft':'Return for Q4'}</button></article>})}</div><h3>Lease aircraft for Q4</h3><div className="caseGrid">{CASE_B_AIRCRAFT.map(a=><article className="caseCard" key={a.id}><h3>{a.name}</h3><p>{a.allYSeats}Y · {money(a.annualFixedCostEur)}/yr</p><button className="btn" disabled={q4Projected>=CASE_B_RESTRUCTURING.maxFleet||q4Orders.filter(o=>o.action==='ADD').length>=CASE_B_RESTRUCTURING.maxAdditionsPerWindow} onClick={()=>addQ4Order(a.id)}>+ Lease for Q4</button></article>)}</div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q3results')}>← Q3 Results</button><button className="btn challengeBtn" disabled={q4Projected<4||q4Projected>8} onClick={enterQ4}>Lock Q4 Fleet →</button></div></div></section>}
 {stage==='q4ready'&&q3Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q4 OPENING STATE · FINAL QUARTER</span><h2>Final fleet is locked</h2><div className="reviewSummary"><div><small>Opening cash</small><b>{money(q3Result.closingCash-q4TransitionCost)}</b></div><div><small>Fleet</small><b>{q4Fleet.length} aircraft</b></div><div><small>Perceived OTP</small><b>{q3Result.otp.toFixed(1)}%</b></div><div><small>Fleet restructuring</small><b>LOCKED</b></div></div><div className="briefPrinciple"><b>Q4 seasonal mix</b><span>Demand returns from the summer peak: Leisure Domestic 23%, Dense Domestic 25%, Regional/VFR 24%, Mixed/Business 25%, European Leisure/VFR 18% of annual demand.</span></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q3restructure')}>← Final Fleet Order</button><button className="btn challengeBtn" onClick={()=>setStage('q4network')}>Plan Q4 Network →</button></div></div></section>}
 {stage==='q4network'&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q4 COMMERCIAL PLAN</span><h2>Finish with the fleet you committed</h2><div className="routeResultTable"><div className="routeResultRow head"><span>Route</span><span>Archetype</span><span>Competitor</span><span>Fare</span><span>RT/wk</span><span>Market</span></div>{CASE_B_MARKETS.map(m=>{const c=CASE_B_COMPETITORS[m.destination];return <div className="routeResultRow" key={m.destination}><b>ADB → {m.destination}</b><span>{m.archetype}</span><span>{c.name} €{c.fare}/{c.frequency}</span><span><input className="input" type="number" value={q4Plans[m.destination].fare} onChange={e=>setQ4Plans(p=>({...p,[m.destination]:{...p[m.destination],fare:+e.target.value}}))}/></span><span><input className="input" type="number" min="0" max="42" value={q4Plans[m.destination].frequency} onChange={e=>setQ4Freq(m.destination,Math.max(0,Math.floor(+e.target.value||0)))}/></span><span>{(m.annualMarket/1000).toFixed(0)}k</span></div>})}</div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q4ready')}>← Opening State</button><button className="btn challengeBtn" disabled={!q4Active.length} onClick={()=>setStage('q4allocate')}>Allocate Q4 Fleet →</button></div></div></section>}
-{stage==='q4allocate'&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q4 TAIL & GAUGE ALLOCATION</span><h2>Final capacity allocation</h2>{model==='FSC'&&<div className="caseGrid">{q4Fleet.map(t=>{const ac=CASE_B_AIRCRAFT.find(a=>a.id===t.aircraftId)!,cab=caseBCabinFor(ac.allYSeats,'FSC',q4Cabin[t.tail]??20);return <article className="caseCard" key={t.tail}><h3>{t.tail} · {ac.name}</h3><p>{cab.c}C / {cab.y}Y · condition {t.condition.toFixed(1)}</p><input className="input" type="number" min="8" max="40" step="4" value={q4Cabin[t.tail]??20} onChange={e=>setQ4Cabin(c=>({...c,[t.tail]:Math.max(8,Math.min(40,Math.floor((+e.target.value||8)/4)*4))}))}/></article>})}</div>}<div className="routeResultTable"><div className="routeResultRow head"><span>Route</span>{q4Fleet.map(t=><span key={t.tail}>{t.tail}</span>)}<span>Assigned / Plan</span></div>{q4Active.map(m=><div className="routeResultRow" key={m.destination}><b>{m.destination}</b>{q4Fleet.map((t,i)=><span key={t.tail}><input className="input" type="number" min="0" max={q4Plans[m.destination].frequency} value={q4Assignments[m.destination][i]||0} onChange={e=>setQ4A(m.destination,i,Math.max(0,Math.floor(+e.target.value||0)))}/></span>)}<span className={q4RouteAssigned(m.destination)===q4Plans[m.destination].frequency?'':'dangerText'}>{q4RouteAssigned(m.destination)} / {q4Plans[m.destination].frequency}</span></div>)}</div><div className="reviewSummary">{q4Usage.map(u=><div key={u.tail}><small>{u.tail} schedule usage</small><b className={u.weeklyHours>q4Cap?'dangerText':''}>{u.weeklyHours.toFixed(1)} / {q4Cap}h</b></div>)}</div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q4network')}>← Q4 Network</button><button className="btn challengeBtn" disabled={!q4AllocationOk} onClick={()=>setStage('q4operations')}>Q4 Operations →</button></div></div></section>}
+{stage==='q4allocate'&&
+<section className="challengeWorkspaceBody">
+ <div className="card caseBAllocation">
+  <span className="stepTag">Q4 AIRCRAFT ALLOCATION</span>
+  <h2>Assign each planned round trip to the Q4 fleet</h2>
+  <p className="lead">
+   For every route, distribute the planned RT/week across the {q4Fleet.length} available aircraft.
+   The allocated total must exactly match the route plan. Aircraft must also stay within the weekly schedule-capacity limit.
+  </p>
+
+  <div className="allocationGuide">
+   <b>How to complete this screen</b>
+   <span>
+    Distribute each route&apos;s planned round trips across the available tails.
+    The route is complete when the allocated total exactly matches the planned RT/week.
+   </span>
+  </div>
+
+  {model==='FSC'&&<>
+   <h3 className="allocationSectionTitle">Cabin configuration</h3>
+   <div className="allocationCabinGrid">
+    {q4Fleet.map(t=>{
+     const ac=CASE_B_AIRCRAFT.find(a=>a.id===t.aircraftId)!;
+     const cab=caseBCabinFor(ac.allYSeats,'FSC',q4Cabin[t.tail]??20);
+
+     return <article className="allocationCabinCard" key={t.tail}>
+      <div>
+       <b>{t.tail}</b>
+       <small>{ac.name}</small>
+      </div>
+
+      <label>
+       Business seats
+       <input
+        className="input"
+        type="number"
+        min="8"
+        max="40"
+        step="4"
+        value={q4Cabin[t.tail]??20}
+        onChange={e=>setQ4Cabin(c=>({
+         ...c,
+         [t.tail]:Math.max(
+          8,
+          Math.min(40,Math.floor((+e.target.value||8)/4)*4)
+         )
+        }))}
+       />
+      </label>
+
+      <span>{cab.c}C / {cab.y}Y</span>
+     </article>
+    })}
+   </div>
+  </>}
+
+  <h3 className="allocationSectionTitle">Route allocation</h3>
+
+  <div className="allocationRouteGrid">
+   {q4Active.map(m=>{
+    const assigned=q4RouteAssigned(m.destination);
+    const planned=q4Plans[m.destination].frequency;
+    const complete=assigned===planned;
+
+    return <article
+     className={`allocationRouteCard ${complete?'isComplete':''}`}
+     key={m.destination}
+    >
+     <div className="allocationRouteHead">
+      <div>
+       <small>ADB route</small>
+       <h3>ADB → {m.destination}</h3>
+      </div>
+
+      <div className="allocationPlan">
+       <small>Planned</small>
+       <b>{planned} RT/week</b>
+      </div>
+     </div>
+
+     <div className="allocationTailGrid">
+      {q4Fleet.map((t,i)=>{
+       const ac=CASE_B_AIRCRAFT.find(a=>a.id===t.aircraftId)!;
+
+       return <label className="allocationTailInput" key={t.tail}>
+        <span>
+         <b>{t.tail}</b>
+         <small>{ac.name}</small>
+        </span>
+
+        <span className="allocationInputWrap">
+         <input
+          className="input"
+          type="number"
+          min="0"
+          max={planned}
+          value={q4Assignments[m.destination][i]||0}
+          onChange={e=>setQ4A(
+           m.destination,
+           i,
+           Math.max(0,Math.floor(+e.target.value||0))
+          )}
+         />
+         <small>RT</small>
+        </span>
+       </label>
+      })}
+     </div>
+
+     <div className={`allocationProgress ${complete?'complete':'incomplete'}`}>
+      <span>
+       {complete
+        ?'Complete'
+        :assigned<planned
+         ?`${planned-assigned} more RT needed`
+         :`Remove ${assigned-planned} RT`}
+      </span>
+
+      <b>{assigned} of {planned} RT allocated</b>
+     </div>
+    </article>
+   })}
+  </div>
+
+  <h3 className="allocationSectionTitle">Aircraft utilisation</h3>
+
+  <p className="allocationHint">
+   Schedule capacity is {q4Cap} occupancy hours per aircraft/week.
+   Occupancy includes block time + turnaround.
+  </p>
+
+  <div className="allocationUsageGrid">
+   {q4Usage.map(u=>{
+    const t=q4Fleet.find(x=>x.tail===u.tail);
+    const ac=t
+     ?CASE_B_AIRCRAFT.find(a=>a.id===t.aircraftId)
+     :undefined;
+    const over=u.weeklyHours>q4Cap;
+    const util=Math.round((u.weeklyHours/q4Cap)*100);
+
+    return <article
+     className={`allocationUsageCard ${over?'isOver':''}`}
+     key={u.tail}
+    >
+     <div className="allocationUsageHead">
+      <div>
+       <b>{u.tail}</b>
+       <small>{ac?.name}</small>
+      </div>
+      <strong>{util}%</strong>
+     </div>
+
+     <div
+      className="allocationBar"
+      aria-label={`${u.tail} ${util}% utilised`}
+     >
+      <span style={{width:`${Math.min(100,util)}%`}}/>
+     </div>
+
+     <div className="allocationUsageFoot">
+      <b>{u.weeklyHours.toFixed(1)} / {q4Cap} h</b>
+      <span>{over?'Over capacity':'weekly capacity used'}</span>
+     </div>
+    </article>
+   })}
+  </div>
+
+  {!q4AllocationOk&&
+   <div className="briefPrinciple allocationGate">
+    <b>Allocation incomplete</b>
+    <span>
+     Every route must reach its exact planned RT total and every aircraft must remain within schedule capacity.
+     Complete the highlighted route cards before continuing.
+    </span>
+   </div>
+  }
+
+  <div className="workspaceNext">
+   <button
+    className="btn alt"
+    onClick={()=>setStage('q4network')}
+   >
+    ← Q4 Network
+   </button>
+
+   <button
+    className="btn challengeBtn"
+    disabled={!q4AllocationOk}
+    onClick={()=>setStage('q4operations')}
+   >
+    Q4 Operations →
+   </button>
+  </div>
+ </div>
+</section>}
 {stage==='q4operations'&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q4 OPERATIONS</span><h2>Manage the final quarter</h2><div className="caseGrid"><Choice title="Schedule Buffer" value={buffer} options={['Lean','Balanced','High']} set={v=>setBuffer(v as CaseBScheduleBuffer)}/><Choice title="Crew Reserve" value={crew} options={['Lean','Standard','High']} set={v=>setCrew(v as CaseBCrewReserve)}/><Choice title="Maintenance" value={maintenance} options={['Cost-focused','Balanced','Reliability-focused']} set={v=>setMaintenance(v as CaseBMaintenance)}/><Choice title="Ancillary" value={ancillary} options={['Low','Medium','High']} set={v=>setAncillary(v as CaseBAncillary)}/></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q4allocate')}>← Q4 Allocation</button><button className="btn challengeBtn" disabled={!q4AllocationOk} onClick={()=>setStage('q4results')}>Run Q4 →</button></div></div></section>}
 {stage==='q4results'&&q4Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">Q4 RESULT · FINAL QUARTER</span><h2>{q4Result.operatingProfit>=0?'Case B finished with a profitable Q4':'Case B finished with a loss-making Q4'}</h2><div className="reviewSummary"><div><small>Operating profit</small><b>{money(q4Result.operatingProfit)}</b></div><div><small>Margin</small><b>{pct(q4Result.operatingMargin)}</b></div><div><small>LF</small><b>{pct(q4Result.loadFactor)}</b></div><div><small>OTP / Completion</small><b>{q4Result.otp.toFixed(1)}% / {q4Result.completion.toFixed(1)}%</b></div><div><small>Closing cash</small><b>{money(q4Result.closingCash)}</b></div><div><small>Final fleet</small><b>{q4Fleet.length} aircraft</b></div></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q4operations')}>← Revise Q4</button><button className="btn challengeBtn" onClick={()=>setStage('final')}>Complete Case B →</button></div></div></section>}
 {stage==='final'&&q4Result&&result&&q2Result&&q3Result&&<section className="challengeWorkspaceBody"><div className="card"><span className="stepTag">CASE B · FINAL REPORT</span><h2>Fleet &amp; Network Strategy completed</h2><div className="reviewSummary"><div><small>Q1 operating profit</small><b>{money(result.operatingProfit)}</b></div><div><small>Q2 operating profit</small><b>{money(q2Result.operatingProfit)}</b></div><div><small>Q3 operating profit</small><b>{money(q3Result.operatingProfit)}</b></div><div><small>Q4 operating profit</small><b>{money(q4Result.operatingProfit)}</b></div><div><small>Fleet transition costs</small><b>{money(transitionCost+q3TransitionCost+q4TransitionCost)}</b></div><div><small>Case operating result</small><b>{money(caseOperatingResult)}</b></div><div><small>Final cash</small><b>{money(q4Result.closingCash)}</b></div><div><small>Final LF / OTP</small><b>{pct(q4Result.loadFactor)} / {q4Result.otp.toFixed(1)}%</b></div></div><div className="routeResultTable"><div className="routeResultRow head"><span>Quarter</span><span>Fleet</span><span>LF</span><span>OTP</span><span>Operating result</span><span>Closing cash</span></div><div className="routeResultRow"><b>Q1</b><span>6</span><span>{pct(result.loadFactor)}</span><span>{result.otp.toFixed(1)}%</span><span>{money(result.operatingProfit)}</span><span>{money(result.closingCash)}</span></div><div className="routeResultRow"><b>Q2</b><span>{q2Fleet.length}</span><span>{pct(q2Result.loadFactor)}</span><span>{q2Result.otp.toFixed(1)}%</span><span>{money(q2Result.operatingProfit)}</span><span>{money(q2Result.closingCash)}</span></div><div className="routeResultRow"><b>Q3</b><span>{q3Fleet.length}</span><span>{pct(q3Result.loadFactor)}</span><span>{q3Result.otp.toFixed(1)}%</span><span>{money(q3Result.operatingProfit)}</span><span>{money(q3Result.closingCash)}</span></div><div className="routeResultRow"><b>Q4</b><span>{q4Fleet.length}</span><span>{pct(q4Result.loadFactor)}</span><span>{q4Result.otp.toFixed(1)}%</span><span>{money(q4Result.operatingProfit)}</span><span>{money(q4Result.closingCash)}</span></div></div><div className="briefPrinciple"><b>Case B lesson</b><span>Performance reflects the combined consequences of gauge, family complexity, seasonal capacity, network choice, pricing, utilization, reliability and delayed fleet commitments across the full year.</span></div><div className="workspaceNext"><button className="btn alt" onClick={()=>setStage('q4results')}>← Q4 Results</button><Link className="btn challengeBtn" href="/challenge">Return to Challenge Cases →</Link></div></div></section>}
