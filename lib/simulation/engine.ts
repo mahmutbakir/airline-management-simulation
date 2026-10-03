@@ -62,10 +62,10 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
  const midpoint=(market.lf[0]+market.lf[1])/200;
  // Market LF bands describe a realistic market at a representative schedule.
  // Short/medium-haul uses a 186-seat narrowbody at 7 weekly flights.
- // Long-haul uses a 300-seat widebody at 6 weekly flights.
+ // Long-haul uses a 360-seat widebody at 6 weekly flights.
  // This prevents a Very High long-haul market from being calibrated to A320-sized demand.
  const longHaul=market.distance>7000;
- const referenceSeats=longHaul?300:186;
+ const referenceSeats=longHaul?360:186;
  const referenceFrequency=longHaul?6:7;
  const demandClassFactor=market.demand==='Very High'?1.06:market.demand==='High'?1.02:.96;
  const referenceQuarterCapacity=referenceSeats*referenceFrequency*13;
@@ -74,7 +74,8 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
  const freqRatio=Math.max(.25,r.frequency/referenceFrequency);
  // More frequency stimulates total demand, but capacity grows faster than demand.
  // Therefore excessive frequency can still reduce Load Factor.
- const frequencyDemandEffect=Math.pow(freqRatio,.72);
+ const frequencyElasticity=longHaul?.50:.72;
+ const frequencyDemandEffect=Math.pow(freqRatio,frequencyElasticity);
 
  const fareRatio=clamp(r.economyFare/market.refFare,.50,1.80);
  const elasticity=0.85+market.competition*.07+event.priceSensitivity*.10;
