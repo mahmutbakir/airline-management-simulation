@@ -379,7 +379,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
  function beginPlanning(){setReview(null);setSubmitMsg('');window.scrollTo({top:0,behavior:'smooth'})}
 
  if(loading)return <main className="shell"><div className="card">Loading game…</div></main>;
- if(review)return <QuarterReview result={review} state={state} mode={mode} onContinue={beginPlanning} onReviewQuarter={q=>{const found=state.results.find(r=>r.quarter===q);if(found)setReview(found)}}/>;
+ if(review)return <QuarterReview result={review} state={state} mode={mode} onContinue={beginPlanning} onReviewQuarter={q=>{const found=state.results.find(r=>r.quarter===q);if(found)setReview(found)}} onDeletePractice={deletePracticeAndRestart}/>;
 
  return <main className="shell stack">
   <CheatSheet/>
@@ -604,7 +604,7 @@ function History({state}:{state:GameState}){
  return <section className="card stack"><div className="sectionHead"><div><span className="stepTag">HISTORY</span><h2>Performance History</h2></div></div><div style={{overflowX:'auto'}}><table cellPadding="8"><thead><tr><th>Q</th><th>Profit</th><th>Cash</th><th>LF</th><th>RASK</th><th>CASK</th><th>OTP</th><th>Strategic Fit</th></tr></thead><tbody>{state.results.map(r=><tr key={r.quarter}><td>Q{r.quarter}</td><td>{money(r.operatingProfit)}</td><td>{money(r.cash)}</td><td>{pct(r.loadFactor)}</td><td>{cent(r.rask)}</td><td>{cent(r.cask)}</td><td>{pct(r.otp)}</td><td>{r.strategicFit.toFixed(0)}</td></tr>)}</tbody></table></div></section>
 }
 
-function QuarterReview({result,state,mode,onContinue,onReviewQuarter}:{result:QuarterResult;state:GameState;mode:GameMode;onContinue:()=>void;onReviewQuarter:(q:number)=>void}){
+function QuarterReview({result,state,mode,onContinue,onReviewQuarter,onDeletePractice}:{result:QuarterResult;state:GameState;mode:GameMode;onContinue:()=>void;onReviewQuarter:(q:number)=>void;onDeletePractice:()=>void}){
  const final=result.quarter===8;
  return <main className="shell stack">
   <header className="gameHeader"><div><span className="eyebrow">{final?'FINAL BOARD REVIEW':'QUARTER REVIEW'}</span><h1>{final?'Two-Year Management Review':`Q${result.quarter} Results`}</h1><p className="muted">{result.eventName}</p></div>{!final&&<span className="quarterBadge">Q{result.quarter}/8 complete</span>}</header>
@@ -648,7 +648,15 @@ function QuarterReview({result,state,mode,onContinue,onReviewQuarter}:{result:Qu
       <div className="kpiHelpRow"><KpiHelp id="directCask"/><KpiHelp id="totalCask"/></div>
       {r.costBreakdown&&<details className="teachDetails"><summary>View route cost breakdown</summary><div className="costGrid routeCosts"><div><small>Fuel</small><b>{money(r.costBreakdown.fuel)}</b></div><div><small>Crew</small><b>{money(r.costBreakdown.crew)}</b></div><div><small>Airport</small><b>{money(r.costBreakdown.airport)}</b></div><div><small>ATC</small><b>{money(r.costBreakdown.atc)}</b></div><div><small>Maintenance</small><b>{money(r.costBreakdown.maintenance)}</b></div><div><small>Service</small><b>{money(r.costBreakdown.service)}</b></div><div><small>Allocated lease</small><b>{money(r.costBreakdown.allocatedLease)}</b></div></div></details>}<KpiHelp id="belf"/><KpiHelp id="contribution"/><KpiHelp id="unserved"/></div>)}</section>
   {final?<FinalReview state={state}/>:<section className="card nextPlanning"><div><h2>{result.quarter<state.quarter?'Return to Current Planning':`Plan Q${result.quarter+1}`}</h2><p>{result.quarter<state.quarter?`You are reviewing a completed ${mode==='assessment'?'Assessment':'Practice'} quarter. Return to the current planning quarter when you are ready.`:'Use these results to revise routes, specific TC-XXX aircraft assignments, weekly frequency, fares, FSC cabin allocation, fleet size and Operations choices.'}</p></div><button className="btn bigBtn" onClick={onContinue}>{result.quarter<state.quarter?`Return to Q${state.quarter} Planning →`:`Begin Q${result.quarter+1} Planning & Adjustments →`}</button></section>}
- </main>
+ {mode==='practice'&&<section className="card practiceResetCard">
+ <div>
+  <span className="stepTag">PRACTICE CONTROL</span>
+  <h3>Start over from Q1</h3>
+  <p className="muted">Want to try a completely different strategy? Delete this Practice session and start again from Q1. Your Assessment attempt will not be affected.</p>
+ </div>
+ <button className="dangerButton" type="button" onClick={onDeletePractice}>Delete Practice & Start Over</button>
+</section>}
+</main>
 }
 
 function FinalReview({state}:{state:GameState}){
