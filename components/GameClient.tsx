@@ -232,6 +232,8 @@ function premiumForecast(state:GameState,r:RouteDecision,m:any){
  return {
    businessDemand:cDemand,
    businessLf:cCapacity?Math.min(100,100*cDemand/cCapacity):0,
+   businessDemandPressure:cCapacity?100*cDemand/cCapacity:0,
+   unservedBusinessDemand:cCapacity?Math.max(0,cDemand-cCapacity):0,
    businessFareEffectPct:(cFareEffect-1)*100,
    servicePremiumEffectPct:(servicePremiumEffect-1)*100,
    serviceTotalEffectPct:(serviceDemandEffect-1)*100
@@ -563,7 +565,7 @@ export default function GameClient({mode,forceNewPractice=false}:{mode:GameMode;
          <div><small>Fare effect on demand</small><strong>{e.fareDemandEffect>=1?'+':''}{((e.fareDemandEffect-1)*100).toFixed(1)}%</strong></div>
          <div><small>Frequency effect on total demand</small><strong>{((e.frequencyDemandEffect-1)*100)>=0?'+':''}{((e.frequencyDemandEffect-1)*100).toFixed(1)}%</strong></div>
          <div><small>{state.businessModel==='FSC'?'Transfer traffic benefit':'LCC market stimulation'}</small><strong>+{(e.modelBenefitPct||0).toFixed(1)}%</strong></div>
-         {state.businessModel==='FSC'&&(()=>{const p=premiumForecast(state,r,m);return p?<><div><small>Business fare effect on C demand</small><strong>{p.businessFareEffectPct>=0?'+':''}{p.businessFareEffectPct.toFixed(1)}%</strong></div><div><small>Expected Business Class LF</small><strong>{pct(p.businessLf)}</strong></div><div><small>Service effect on total demand</small><strong>{p.serviceTotalEffectPct>=0?'+':''}{p.serviceTotalEffectPct.toFixed(1)}%</strong></div><div><small>Service effect on C demand</small><strong>{p.servicePremiumEffectPct>=0?'+':''}{p.servicePremiumEffectPct.toFixed(1)}%</strong></div></>:null})()}
+         {state.businessModel==='FSC'&&(()=>{const p=premiumForecast(state,r,m);return p?<><div><small>Business fare effect on C demand</small><strong>{p.businessFareEffectPct>=0?'+':''}{p.businessFareEffectPct.toFixed(1)}%</strong></div><div><small>Expected Business Class LF</small><strong>{pct(p.businessLf)}</strong></div><div><small>Business demand pressure</small><strong>{pct(p.businessDemandPressure)}</strong></div><div><small>Unserved Business demand</small><strong>{num(p.unservedBusinessDemand)}</strong></div><div><small>Service effect on total demand</small><strong>{p.serviceTotalEffectPct>=0?'+':''}{p.serviceTotalEffectPct.toFixed(1)}%</strong></div><div><small>Service effect on C demand</small><strong>{p.servicePremiumEffectPct>=0?'+':''}{p.servicePremiumEffectPct.toFixed(1)}%</strong></div></>:null})()}
         </div>
        </details>
       </>})()}
