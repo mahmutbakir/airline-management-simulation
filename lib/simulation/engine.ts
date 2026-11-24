@@ -79,7 +79,7 @@ export function estimateRouteDemand(state:GameState,r:RouteDecision,market:any,e
 
  const fareRatio=clamp(r.economyFare/market.refFare,.50,1.80);
  const elasticity=0.85+market.competition*.07+event.priceSensitivity*.10;
- const fareDemandEffect=clamp(Math.pow(fareRatio,-elasticity),.62,1.48);
+ const fareDemandEffect=state.businessModel==='FSC'?1:clamp(Math.pow(fareRatio,-elasticity),.62,1.48);
 
  const sf=season(state.quarter,market.seasonality);
  const businessShare=market.business/100;
