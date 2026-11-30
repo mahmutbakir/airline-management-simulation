@@ -223,15 +223,18 @@ function premiumForecast(state:GameState,r:RouteDecision,m:any){
  const cs=cabinSeatsFor(tail.type,'FSC',r.cabinMode||'balanced',r.customC);
  const premiumMarket=Math.max(.10,Math.min(.38,.10+m.business/180));
  const cFare=r.businessFare||m.refFare*3;
- const cFareEffect=Math.max(.55,Math.min(1.50,Math.pow(cFare/(m.refFare*3),-1.05)));
+ const cFareRatio=Math.max(.50,Math.min(1.80,cFare/(m.refFare*3)));
+ const cFareEffect=Math.max(.55,Math.min(1.50,Math.pow(cFareRatio,-1.05)));
  const servicePremiumEffect=r.serviceLevel==='Premium'?1.08:r.serviceLevel==='Basic'?0.93:1;
  const serviceDemandEffect=r.serviceLevel==='Premium'?1.035:r.serviceLevel==='Basic'?0.975:1;
  const baseDemand=estimateRouteDemand(state,r,m,eventForState(state)).demand;
  const cDemand=baseDemand*premiumMarket*cFareEffect*servicePremiumEffect;
  const cCapacity=cs.c*r.frequency*13;
+ const cSellThrough=cFareRatio>1?Math.max(.75,Math.min(1,Math.pow(cFareRatio,-.55))):1;
+ const expectedBusinessPassengers=Math.min(cCapacity*cSellThrough,cDemand);
  return {
    businessDemand:cDemand,
-   businessLf:cCapacity?Math.min(100,100*cDemand/cCapacity):0,
+   businessLf:cCapacity?100*expectedBusinessPassengers/cCapacity:0,
    businessDemandPressure:cCapacity?100*cDemand/cCapacity:0,
    unservedBusinessDemand:cCapacity?Math.max(0,cDemand-cCapacity):0,
    businessFareEffectPct:(cFareEffect-1)*100,
