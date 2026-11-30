@@ -145,10 +145,19 @@ export function estimateRouteCommercials(state:GameState,r:RouteDecision,market:
  if(state.businessModel==='FSC'){
    const premiumMarket=clamp(.10+market.business/180,.10,.38);
    const businessFare=r.businessFare||market.refFare*3;
-   const cFareEffect=clamp(Math.pow(businessFare/(market.refFare*3),-1.05),.55,1.50);
+   const cFareRatio=clamp(businessFare/(market.refFare*3),.50,1.80);
+   const cFareEffect=clamp(Math.pow(cFareRatio,-1.05),.55,1.50);
    const servicePremiumEffect=r.serviceLevel==='Premium'?1.08:r.serviceLevel==='Basic'?0.93:1;
    const businessDemand=demand*premiumMarket*cFareEffect*servicePremiumEffect;
-   businessPassengers=Math.min(seats.c*flights,businessDemand);
+   // A higher Business fare must remain visible in the LF forecast even when raw
+   // premium demand is above physical C-seat capacity.  Otherwise Math.min()
+   // hides all price sensitivity until demand falls below capacity.  Model this
+   // as premium booking/conversion friction above the reference C fare.
+   // At/below the reference fare there is no artificial LF bonus; above it, the
+   // attainable C sell-through declines smoothly with price.
+   const cSellThrough= cFareRatio>1 ? clamp(Math.pow(cFareRatio,-.55),.75,1) : 1;
+   const effectiveBusinessCapacity=seats.c*flights*cSellThrough;
+   businessPassengers=Math.min(effectiveBusinessCapacity,businessDemand);
 
    const economyBase=Math.max(0,demand*(1-premiumMarket));
    const yFareRatio=clamp(r.economyFare/market.refFare,.50,1.80);
